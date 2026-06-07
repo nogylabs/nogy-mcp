@@ -71,6 +71,33 @@ export function createNogiraMcpServer() {
   );
 
   server.registerTool(
+    'createWikiPage',
+    {
+      description: 'Create a wiki page in a workspace (optional parent for child pages).',
+      inputSchema: z.object({
+        workspaceId: z.string().uuid(),
+        title: z.string().min(1),
+        body: z.string().optional(),
+        parentId: z.string().uuid().optional(),
+      }),
+    },
+    async ({ workspaceId, title, body, parentId }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        '/api/mcp/wiki/pages',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ workspaceId, title, body: body ?? '', parentId }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
     'updateWikiPage',
     {
       description: 'Replace full wiki body (optional optimistic concurrency).',
