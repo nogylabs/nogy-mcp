@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nogira": {
+      "transport": "streamable_http",
+      "url": "https://<tenant>.mcp.<domain>/mcp?pat=<PASTE_PAT>"
+    }
+  }
+}
