@@ -1,13 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
+import { authContextFromExtra } from './tool-auth-context.js';
 
 type CoreClient = { coreUrl: string };
-
-function getHeaderValue(raw: string | string[] | undefined): string | undefined {
-  if (raw === undefined) return undefined;
-  return Array.isArray(raw) ? raw[0] : raw;
-}
 
 async function coreFetchJson<T>(
   client: CoreClient,
@@ -17,7 +13,7 @@ async function coreFetchJson<T>(
 ): Promise<T> {
   const url = new URL(path, client.coreUrl).toString();
   const headers: Record<string, string> = {
-    ...(init?.headers ? (init.headers as any) : {}),
+    ...(init?.headers ? (init.headers as Record<string, string>) : {}),
   };
   if (authHeader) headers.authorization = authHeader;
 
@@ -48,7 +44,7 @@ export function createNogiraMcpServer() {
       }),
     },
     async ({ q, limit }, extra) => {
-      const authHeader = getHeaderValue(extra.requestInfo?.headers?.authorization);
+      const { authHeader } = authContextFromExtra(extra);
       const result = await coreFetchJson<any>(
         client,
         `/api/mcp/search?q=${encodeURIComponent(q)}&limit=${limit ?? 20}`,
@@ -68,8 +64,35 @@ export function createNogiraMcpServer() {
       inputSchema: z.object({ pageId: z.string().uuid() }),
     },
     async ({ pageId }, extra) => {
-      const authHeader = getHeaderValue(extra.requestInfo?.headers?.authorization);
+      const { authHeader } = authContextFromExtra(extra);
       const result = await coreFetchJson<any>(client, `/api/mcp/wiki/pages/${pageId}`, undefined, authHeader);
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
+    'createWikiPage',
+    {
+      description: 'Create a wiki page in a workspace (optional parent for child pages).',
+      inputSchema: z.object({
+        workspaceId: z.string().uuid(),
+        title: z.string().min(1),
+        body: z.string().optional(),
+        parentId: z.string().uuid().optional(),
+      }),
+    },
+    async ({ workspaceId, title, body, parentId }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        '/api/mcp/wiki/pages',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ workspaceId, title, body: body ?? '', parentId }),
+        },
+        authHeader,
+      );
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     },
   );
@@ -85,7 +108,7 @@ export function createNogiraMcpServer() {
       }),
     },
     async ({ pageId, body, expectedUpdatedAt }, extra) => {
-      const authHeader = getHeaderValue(extra.requestInfo?.headers?.authorization);
+      const { authHeader } = authContextFromExtra(extra);
       const result = await coreFetchJson<any>(
         client,
         `/api/mcp/wiki/pages/${pageId}`,
@@ -107,7 +130,7 @@ export function createNogiraMcpServer() {
       inputSchema: z.object({ id: z.string().uuid() }),
     },
     async ({ id }, extra) => {
-      const authHeader = getHeaderValue(extra.requestInfo?.headers?.authorization);
+      const { authHeader } = authContextFromExtra(extra);
       const result = await coreFetchJson<any>(client, `/api/mcp/activities/${id}`, undefined, authHeader);
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     },
@@ -123,7 +146,7 @@ export function createNogiraMcpServer() {
       }),
     },
     async ({ id, patch }, extra) => {
-      const authHeader = getHeaderValue(extra.requestInfo?.headers?.authorization);
+      const { authHeader } = authContextFromExtra(extra);
       const result = await coreFetchJson<any>(
         client,
         `/api/mcp/activities/${id}`,
@@ -146,4 +169,3 @@ export async function startMcpStdioServer() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
-

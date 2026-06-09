@@ -1,12 +1,12 @@
 # nogira-mcp
 
-MCP protocol adapter for NoGira (**NG-704**).
+MCP protocol adapter for NoGira (**NG-704**, **NG-716** URL PAT bridge).
 
 ## What this is
 
 `nogira-mcp` exposes a **remote MCP endpoint** (Streamable HTTP) and forwards requests to NoGira core’s dedicated AI-shaped contract at **`/api/mcp/*`** (**NG-705**).
 
-**Auth is PAT passthrough:** MCP clients send `Authorization: Bearer <ng_pat_*>` and `nogira-mcp` forwards the header unchanged. All validation + RBAC remain in `nogira-core`.
+**Auth is PAT passthrough:** clients send `Authorization: Bearer <ng_pat_*>` **or** (headerless) `?pat=<ng_pat_*>` on the MCP URL (**NG-716**). Header wins when both are present. All validation + RBAC remain in `nogira-core`.
 
 ## Configuration
 
@@ -22,7 +22,7 @@ LOG_LEVEL=info
 
 ## MCP endpoint (HTTP / hosted-first)
 
-- Streamable HTTP endpoint: `GET/POST/DELETE /mcp`
+- Streamable HTTP endpoint: `/mcp`
 - Health endpoints:
   - `GET /health`
   - `GET /ready` (checks core reachability)
@@ -35,21 +35,21 @@ LOG_LEVEL=info
 - `getActivity`
 - `updateActivity`
 
-## Health (HTTP/SSE)
-
-When `MCP_TRANSPORT` is `http` or `sse`:
-
-- `GET /health` — liveness
-- `GET /ready` — readiness (checks core reachability)
-
 ## Docs
 
 - `docs/user-setup.md`
 - `docs/security.md`
 - `docs/examples/cursor-mcp.json`
+- `docs/examples/chatgpt-mcp-url.json`
+
+## Tests
+
+```bash
+npm test
+```
 
 ## Notes
 
 - This repo is **Node/TypeScript only** (no UI).
 - PATs are forwarded to core; validation and RBAC live in `nogira-core` (**NG-703** / **NG-705**).
-
+- **NG-716** is a temporary bridge for headerless MCP clients; OAuth is the long-term path.
