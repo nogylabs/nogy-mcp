@@ -98,6 +98,33 @@ export function createNogiraMcpServer() {
   );
 
   server.registerTool(
+    'changeWikiPageParent',
+    {
+      description:
+        'Change a wiki page parent (reparent). Use Wiki Home page id for root. Preserves children and attachments.',
+      inputSchema: z.object({
+        pageId: z.string().uuid(),
+        newParentId: z.string().uuid(),
+        position: z.number().int().min(0).optional(),
+      }),
+    },
+    async ({ pageId, newParentId, position }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/pages/${pageId}/parent`,
+        {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ newParentId, position }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
     'updateWikiPage',
     {
       description: 'Replace full wiki body (optional optimistic concurrency).',
