@@ -151,6 +151,108 @@ export function createNogiraMcpServer() {
   );
 
   server.registerTool(
+    'uploadWikiAttachment',
+    {
+      description:
+        'Upload a file to a wiki page (base64). Returns attachmentId and suggestedMarkup (images) or suggestedLinkMarkup (other files).',
+      inputSchema: z.object({
+        pageId: z.string().uuid(),
+        fileName: z.string().min(1),
+        mimeType: z.string().min(1),
+        contentBase64: z.string().min(1),
+        alt: z.string().optional(),
+        width: z.number().int().positive().optional(),
+        align: z.enum(['left', 'center', 'right']).optional(),
+      }),
+    },
+    async ({ pageId, fileName, mimeType, contentBase64, alt, width, align }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/pages/${pageId}/attachments`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ fileName, mimeType, contentBase64, alt, width, align }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
+    'listWikiPageAttachments',
+    {
+      description: 'List attachments linked to a wiki page.',
+      inputSchema: z.object({ pageId: z.string().uuid() }),
+    },
+    async ({ pageId }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/pages/${pageId}/attachments`,
+        undefined,
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
+    'replaceWikiAttachmentContent',
+    {
+      description: 'Replace file content for an existing wiki attachment (same attachmentId).',
+      inputSchema: z.object({
+        attachmentId: z.string().uuid(),
+        fileName: z.string().optional(),
+        mimeType: z.string().min(1),
+        contentBase64: z.string().min(1),
+      }),
+    },
+    async ({ attachmentId, fileName, mimeType, contentBase64 }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/attachments/${attachmentId}/content`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ fileName, mimeType, contentBase64 }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
+    'deleteWikiAttachment',
+    {
+      description:
+        'Delete a wiki attachment. Default blocks delete when attachment URL is referenced in page markdown.',
+      inputSchema: z.object({
+        attachmentId: z.string().uuid(),
+        deleteIfReferenced: z.boolean().optional(),
+      }),
+    },
+    async ({ attachmentId, deleteIfReferenced }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/attachments/${attachmentId}`,
+        {
+          method: 'DELETE',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ deleteIfReferenced: deleteIfReferenced ?? false }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
     'getActivity',
     {
       description: 'Fetch an activity by id (full details).',

@@ -1,14 +1,33 @@
 import type { Request, Response } from 'express';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import { createMcpExpressApp } from '@modelcontextprotocol/sdk/server/express.js';
+import { hostHeaderValidation, localhostHostValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { createNogiraMcpServer } from './mcp-server.js';
 import { CoreHttpClient } from '../core-http/client.js';
 import { registerHealthRoutes } from '../http/health.routes.js';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 
+function mcpJsonBodyLimitBytes(): number {
+  const raw = process.env.NOGIRA_UPLOAD_MAX_BYTES;
+  const parsed = raw ? Number(raw) : 15 * 1024 * 1024;
+  const uploadMax = Number.isFinite(parsed) && parsed > 0 ? parsed : 15 * 1024 * 1024;
+  return Math.ceil((uploadMax * 4) / 3) + 1_048_576;
+}
+
+function createMcpHttpApp(host: string) {
+  const app = express();
+  app.use(express.json({ limit: mcpJsonBodyLimitBytes() }));
+  const localhostHosts = ['127.0.0.1', 'localhost', '::1'];
+  if (localhostHosts.includes(host)) {
+    app.use(localhostHostValidation());
+  } else if (host !== '0.0.0.0' && host !== '::') {
+    app.use(hostHeaderValidation([host, 'localhost', '127.0.0.1']));
+  }
+  return app;
+}
+
 export async function startMcpHttpServer(params: { host: string; port: number }) {
-  const app = createMcpExpressApp({ host: params.host });
+  const app = createMcpHttpApp(params.host);
   const router = express.Router();
   const coreUrl = (process.env.NOGIRA_CORE_URL || '').replace(/\/+$/, '');
   registerHealthRoutes(router, new CoreHttpClient(coreUrl));
