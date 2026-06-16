@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { authContextFromExtra } from './tool-auth-context.js';
+import { registerActivityOpsTools } from './activity-ops-tools.js';
 
 type CoreClient = { coreUrl: string };
 
@@ -32,6 +33,8 @@ export function createNogiraMcpServer() {
   );
 
   const client: CoreClient = { coreUrl: process.env.NOGIRA_CORE_URL || '' };
+
+  registerActivityOpsTools(server, client, authContextFromExtra);
 
   server.registerTool(
     'searchEverything',
