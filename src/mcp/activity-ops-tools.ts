@@ -328,4 +328,45 @@ export function registerActivityOpsTools(
         authHeader,
       ),
   );
+
+  // NG-724-P9-B: generic, query-driven activity search (lean API DTOs incl description).
+  register(
+    'searchActivities',
+    'Generic activity search across discoverable workspaces. Returns lean rows (id/key/summary/description/statusKey/typeKey/workspaceId/parentId/assigneeId/reporterId/updatedAt). Use for instance-wide work acquisition without per-task getActivity calls.',
+    z.object({
+      workspaceIds: z.array(z.string().uuid()).optional(),
+      statusKeys: z.array(z.string().min(1)).optional(),
+      typeKeys: z.array(z.string().min(1)).optional(),
+      assigneeIds: z.array(z.string().uuid()).optional(),
+      reporterIds: z.array(z.string().uuid()).optional(),
+      parentIds: z.array(z.string().uuid()).optional(),
+      q: z.string().optional(),
+      updatedAfter: z.string().optional(),
+      updatedBefore: z.string().optional(),
+      cursor: z.string().optional(),
+      pageSize: z.number().int().min(1).max(200).optional(),
+      fields: z.array(z.string().min(1)).optional(),
+    }),
+    async (body, authHeader) =>
+      coreFetchJson(
+        client,
+        '/api/mcp/activities/search',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+        authHeader,
+      ),
+  );
+
+  // NG-724-P9-B: activity catalog (workspaces/statuses/types/users) for config validation/discovery.
+  register(
+    'getActivityCatalog',
+    'Activity catalog (workspaces, statuses, types, users) scoped to the PAT owner. Used to validate that configured type/status keys exist before polling.',
+    z.object({ workspaceIds: z.array(z.string().uuid()).optional() }),
+    async ({ workspaceIds }, authHeader) => {
+      const qs =
+        Array.isArray(workspaceIds) && workspaceIds.length > 0
+          ? `?workspaceIds=${encodeURIComponent(workspaceIds.join(','))}`
+          : '';
+      return coreFetchJson(client, `/api/mcp/catalog${qs}`, undefined, authHeader);
+    },
+  );
 }
