@@ -163,7 +163,7 @@ export function registerActivityOpsTools(
 
   register(
     'transitionActivity',
-    'Apply a workflow transition by transitionKey (from listActivityTransitions).',
+    'Apply a workflow transition by transitionKey (from listActivityTransitions). Prefer this for in-workspace status-only changes; use moveActivitiesToWorkspace to change workspace and/or activity type.',
     z.object({ activityId: z.string().uuid(), transitionKey: z.string().min(1) }),
     async ({ activityId, transitionKey }, authHeader) =>
       coreFetchJson(
@@ -173,6 +173,54 @@ export function registerActivityOpsTools(
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ transitionKey }),
+        },
+        authHeader,
+      ),
+  );
+
+  register(
+    'listMoveTargetWorkspaces',
+    'List workspaces the PAT can move activities into (CREATE_ACTIVITIES). Same-workspace remap is also allowed via moveActivitiesToWorkspace.',
+    z.object({}),
+    async (_args, authHeader) =>
+      coreFetchJson(client, '/api/mcp/activities/move-targets', undefined, authHeader),
+  );
+
+  register(
+    'listMoveDestinationStatuses',
+    'List workflow statuses for a destination activityTypeKey in a target workspace (for moveActivitiesToWorkspace). Use getWorkspaceSummary for available activityTypes.',
+    z.object({
+      targetWorkspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1),
+    }),
+    async ({ targetWorkspaceId, activityTypeKey }, authHeader) => {
+      const qs = new URLSearchParams({ activityTypeKey });
+      return coreFetchJson(
+        client,
+        `/api/mcp/workspaces/${targetWorkspaceId}/move-destination-statuses?${qs.toString()}`,
+        undefined,
+        authHeader,
+      );
+    },
+  );
+
+  register(
+    'moveActivitiesToWorkspace',
+    'Move or remap one or more activities to a target workspace with a shared activityTypeKey and statusKey. Same-workspace keeps the activity key; cross-workspace allocates a new key. For status-only in the current workspace prefer transitionActivity.',
+    z.object({
+      activityIds: z.array(z.string().uuid()).min(1),
+      targetWorkspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1),
+      statusKey: z.string().min(1),
+    }),
+    async (body, authHeader) =>
+      coreFetchJson(
+        client,
+        '/api/mcp/activities/move-to-workspace',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
         },
         authHeader,
       ),

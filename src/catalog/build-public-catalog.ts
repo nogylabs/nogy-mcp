@@ -72,7 +72,7 @@ type RegisteredTool = {
 };
 
 const WRITE_NAME_RE =
-  /^(create|update|change|transition|add|link|unlink|archive|restore|upload|replace|delete|rename)/i;
+  /^(create|update|change|transition|add|link|unlink|archive|restore|upload|replace|delete|rename|move)/i;
 
 function packageVersion(): string {
   try {
@@ -97,8 +97,13 @@ export function categorizeTool(name: string): ToolCategory {
     return 'links';
   }
   if (/Wiki|Attachment/.test(name)) return 'wiki';
+  if (/listMove|moveActivities/.test(name)) return 'activities';
   if (/Workspace/.test(name)) return 'workspaces';
-  if (/Activity|Comment|transitionActivity|listActivityTransitions|archiveActivity|restoreActivity/.test(name)) {
+  if (
+    /Activity|Comment|transitionActivity|listActivityTransitions|archiveActivity|restoreActivity/.test(
+      name,
+    )
+  ) {
     return 'activities';
   }
   return 'other';

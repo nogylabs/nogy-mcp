@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-16T13:20:09.575Z",
-  "toolCount": 37,
+  "generatedAt": "2026-11-16T17:42:00.189Z",
+  "toolCount": 40,
   "tools": [
     {
       "name": "addActivityComment",
@@ -683,6 +683,50 @@
       "optional": []
     },
     {
+      "name": "listMoveDestinationStatuses",
+      "description": "List workflow statuses for a destination activityTypeKey in a target workspace (for moveActivitiesToWorkspace). Use getWorkspaceSummary for available activityTypes.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "targetWorkspaceId",
+          "activityTypeKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "targetWorkspaceId",
+        "activityTypeKey"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listMoveTargetWorkspaces",
+      "description": "List workspaces the PAT can move activities into (CREATE_ACTIVITIES). Same-workspace remap is also allowed via moveActivitiesToWorkspace.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": []
+    },
+    {
       "name": "listWikiComments",
       "description": "List wiki page comments (newest first).",
       "category": "wiki",
@@ -749,6 +793,52 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "required": [],
+      "optional": []
+    },
+    {
+      "name": "moveActivitiesToWorkspace",
+      "description": "Move or remap one or more activities to a target workspace with a shared activityTypeKey and statusKey. Same-workspace keeps the activity key; cross-workspace allocates a new key. For status-only in the current workspace prefer transitionActivity.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          },
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statusKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityIds",
+          "targetWorkspaceId",
+          "activityTypeKey",
+          "statusKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityIds",
+        "targetWorkspaceId",
+        "activityTypeKey",
+        "statusKey"
+      ],
       "optional": []
     },
     {
@@ -1048,7 +1138,7 @@
     },
     {
       "name": "transitionActivity",
-      "description": "Apply a workflow transition by transitionKey (from listActivityTransitions).",
+      "description": "Apply a workflow transition by transitionKey (from listActivityTransitions). Prefer this for in-workspace status-only changes; use moveActivitiesToWorkspace to change workspace and/or activity type.",
       "category": "activities",
       "operation": "write",
       "inputSchema": {

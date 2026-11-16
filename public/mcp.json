@@ -3,7 +3,7 @@
   "name": "nogira-mcp",
   "version": "0.1.0",
   "description": "NoGira MCP adapter (Streamable HTTP). Tools forward to nogira-core /api/mcp/* with PAT auth.",
-  "generatedAt": "2026-11-16T13:20:09.575Z",
+  "generatedAt": "2026-11-16T17:42:00.189Z",
   "transport": {
     "type": "streamable_http",
     "endpointPath": "/mcp"
@@ -31,6 +31,6 @@
     "/health",
     "/ready"
   ],
-  "toolCount": 37,
+  "toolCount": 40,
   "toolsCatalogPath": "/tools.json"
 }
