@@ -329,10 +329,28 @@ export function registerActivityOpsTools(
       ),
   );
 
-  // NG-724-P9-B: generic, query-driven activity search (lean API DTOs incl description).
+  // NGDEV-362-P1: searchable field schema (keys, operators, valueIdentifier).
+  register(
+    'getActivitySearchSchema',
+    'Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).',
+    z.object({
+      workspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1).optional(),
+      boardId: z.string().uuid().optional(),
+    }),
+    async (body, authHeader) =>
+      coreFetchJson(
+        client,
+        '/api/mcp/activities/search-schema',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+        authHeader,
+      ),
+  );
+
+  // NG-724-P9-B / NGDEV-362-P1: search via UI engine + projected fields.
   register(
     'searchActivities',
-    'Generic activity search across discoverable workspaces. Returns lean rows (id/key/summary/description/statusKey/typeKey/workspaceId/parentId/assigneeId/reporterId/updatedAt). Use for instance-wide work acquisition without per-task getActivity calls.',
+    'Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.',
     z.object({
       workspaceIds: z.array(z.string().uuid()).optional(),
       statusKeys: z.array(z.string().min(1)).optional(),
@@ -340,6 +358,22 @@ export function registerActivityOpsTools(
       assigneeIds: z.array(z.string().uuid()).optional(),
       reporterIds: z.array(z.string().uuid()).optional(),
       parentIds: z.array(z.string().uuid()).optional(),
+      priorityIds: z.array(z.string().uuid()).optional(),
+      labels: z
+        .object({
+          operator: z.enum(['containsAny', 'containsAll', 'containsNone']),
+          values: z.array(z.string().min(1)).min(1),
+        })
+        .optional(),
+      customFields: z
+        .array(
+          z.object({
+            fieldId: z.string().uuid().optional(),
+            fieldKey: z.string().min(1).optional(),
+            values: z.array(z.string().min(1)).min(1),
+          }),
+        )
+        .optional(),
       q: z.string().optional(),
       updatedAfter: z.string().optional(),
       updatedBefore: z.string().optional(),

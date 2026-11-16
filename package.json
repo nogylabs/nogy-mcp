@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/auth/resolve-auth-header.test.js",
+    "catalog:generate": "npm run build && node dist/catalog/generate-catalog.js",
+    "test": "npm run build && node --test dist/auth/resolve-auth-header.test.js dist/catalog/public-catalog.test.js",
     "start": "node dist/index.js",
     "dev": "NODE_ENV=development node --watch dist/index.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
