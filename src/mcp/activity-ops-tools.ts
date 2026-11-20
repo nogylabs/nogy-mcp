@@ -163,7 +163,7 @@ export function registerActivityOpsTools(
 
   register(
     'transitionActivity',
-    'Apply a workflow transition by transitionKey (from listActivityTransitions).',
+    'Apply a workflow transition by transitionKey (from listActivityTransitions). Prefer this for in-workspace status-only changes; use moveActivitiesToWorkspace to change workspace and/or activity type.',
     z.object({ activityId: z.string().uuid(), transitionKey: z.string().min(1) }),
     async ({ activityId, transitionKey }, authHeader) =>
       coreFetchJson(
@@ -173,6 +173,54 @@ export function registerActivityOpsTools(
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ transitionKey }),
+        },
+        authHeader,
+      ),
+  );
+
+  register(
+    'listMoveTargetWorkspaces',
+    'List workspaces the PAT can move activities into (CREATE_ACTIVITIES). Same-workspace remap is also allowed via moveActivitiesToWorkspace.',
+    z.object({}),
+    async (_args, authHeader) =>
+      coreFetchJson(client, '/api/mcp/activities/move-targets', undefined, authHeader),
+  );
+
+  register(
+    'listMoveDestinationStatuses',
+    'List workflow statuses for a destination activityTypeKey in a target workspace (for moveActivitiesToWorkspace). Use getWorkspaceSummary for available activityTypes.',
+    z.object({
+      targetWorkspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1),
+    }),
+    async ({ targetWorkspaceId, activityTypeKey }, authHeader) => {
+      const qs = new URLSearchParams({ activityTypeKey });
+      return coreFetchJson(
+        client,
+        `/api/mcp/workspaces/${targetWorkspaceId}/move-destination-statuses?${qs.toString()}`,
+        undefined,
+        authHeader,
+      );
+    },
+  );
+
+  register(
+    'moveActivitiesToWorkspace',
+    'Move or remap one or more activities to a target workspace with a shared activityTypeKey and statusKey. Same-workspace keeps the activity key; cross-workspace allocates a new key. For status-only in the current workspace prefer transitionActivity.',
+    z.object({
+      activityIds: z.array(z.string().uuid()).min(1),
+      targetWorkspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1),
+      statusKey: z.string().min(1),
+    }),
+    async (body, authHeader) =>
+      coreFetchJson(
+        client,
+        '/api/mcp/activities/move-to-workspace',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
         },
         authHeader,
       ),
@@ -329,10 +377,28 @@ export function registerActivityOpsTools(
       ),
   );
 
-  // NG-724-P9-B: generic, query-driven activity search (lean API DTOs incl description).
+  // NGDEV-362-P1: searchable field schema (keys, operators, valueIdentifier).
+  register(
+    'getActivitySearchSchema',
+    'Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).',
+    z.object({
+      workspaceId: z.string().uuid(),
+      activityTypeKey: z.string().min(1).optional(),
+      boardId: z.string().uuid().optional(),
+    }),
+    async (body, authHeader) =>
+      coreFetchJson(
+        client,
+        '/api/mcp/activities/search-schema',
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+        authHeader,
+      ),
+  );
+
+  // NG-724-P9-B / NGDEV-362-P1: search via UI engine + projected fields.
   register(
     'searchActivities',
-    'Generic activity search across discoverable workspaces. Returns lean rows (id/key/summary/description/statusKey/typeKey/workspaceId/parentId/assigneeId/reporterId/updatedAt). Use for instance-wide work acquisition without per-task getActivity calls.',
+    'Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.',
     z.object({
       workspaceIds: z.array(z.string().uuid()).optional(),
       statusKeys: z.array(z.string().min(1)).optional(),
@@ -340,6 +406,22 @@ export function registerActivityOpsTools(
       assigneeIds: z.array(z.string().uuid()).optional(),
       reporterIds: z.array(z.string().uuid()).optional(),
       parentIds: z.array(z.string().uuid()).optional(),
+      priorityIds: z.array(z.string().uuid()).optional(),
+      labels: z
+        .object({
+          operator: z.enum(['containsAny', 'containsAll', 'containsNone']),
+          values: z.array(z.string().min(1)).min(1),
+        })
+        .optional(),
+      customFields: z
+        .array(
+          z.object({
+            fieldId: z.string().uuid().optional(),
+            fieldKey: z.string().min(1).optional(),
+            values: z.array(z.string().min(1)).min(1),
+          }),
+        )
+        .optional(),
       q: z.string().optional(),
       updatedAfter: z.string().optional(),
       updatedBefore: z.string().optional(),

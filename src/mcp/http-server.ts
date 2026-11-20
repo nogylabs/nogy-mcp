@@ -4,6 +4,7 @@ import { hostHeaderValidation, localhostHostValidation } from '@modelcontextprot
 import { createNogiraMcpServer } from './mcp-server.js';
 import { CoreHttpClient } from '../core-http/client.js';
 import { registerHealthRoutes } from '../http/health.routes.js';
+import { registerCatalogRoutes } from '../http/catalog.routes.js';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 
@@ -31,6 +32,7 @@ export async function startMcpHttpServer(params: { host: string; port: number })
   const router = express.Router();
   const coreUrl = (process.env.NOGIRA_CORE_URL || '').replace(/\/+$/, '');
   registerHealthRoutes(router, new CoreHttpClient(coreUrl));
+  registerCatalogRoutes(router);
   app.use(router);
 
   const sessions = new Map<string, StreamableHTTPServerTransport>();

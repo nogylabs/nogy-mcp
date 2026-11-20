@@ -23,20 +23,22 @@ LOG_LEVEL=info
 ## MCP endpoint (HTTP / hosted-first)
 
 - Streamable HTTP endpoint: `/mcp`
+- **Public catalog** (no auth — open in a browser):
+  - `GET /` or `GET /mcp.json` — server metadata + auth requirements
+  - `GET /tools.json` — all registered tools + JSON Schema
 - Health endpoints:
   - `GET /health`
   - `GET /ready` (checks core reachability)
 
-## Tools (MVP1)
+Regenerate committed snapshots: `npm run catalog:generate` → `public/mcp.json`, `public/tools.json`.
 
-- `searchEverything`
-- `getWikiPage`
-- `updateWikiPage`
-- `getActivity`
-- `updateActivity`
+## Tools
+
+The live list is always in `GET /tools.json` (built from registered MCP tools). See `docs/public-catalog.md`.
 
 ## Docs
 
+- `docs/public-catalog.md` — how to connect
 - `docs/user-setup.md`
 - `docs/security.md`
 - `docs/examples/cursor-mcp.json`

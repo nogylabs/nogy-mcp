@@ -1,0 +1,1379 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-16T17:42:00.189Z",
+  "toolCount": 40,
+  "tools": [
+    {
+      "name": "addActivityComment",
+      "description": "Add a flat comment to an activity.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "body"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "body"
+      ],
+      "optional": []
+    },
+    {
+      "name": "addWikiComment",
+      "description": "Add a flat comment to a wiki page.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "pageId",
+          "body"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "body"
+      ],
+      "optional": []
+    },
+    {
+      "name": "archiveActivity",
+      "description": "Soft-archive an activity (reversible).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "changeActivityParent",
+      "description": "Move activity under a new parent or to root (null newParentId).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newParentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": [
+        "newParentId"
+      ]
+    },
+    {
+      "name": "changeWikiPageParent",
+      "description": "Change a wiki page parent (reparent). Use Wiki Home page id for root. Preserves children and attachments.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "newParentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "pageId",
+          "newParentId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "newParentId"
+      ],
+      "optional": [
+        "position"
+      ]
+    },
+    {
+      "name": "createActivity",
+      "description": "Create a root or child activity using activityTypeKey with optional idempotent external metadata.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "externalSource": {
+            "type": "string"
+          },
+          "externalRequestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "activityTypeKey",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "activityTypeKey",
+        "summary"
+      ],
+      "optional": [
+        "description",
+        "parentId",
+        "fields",
+        "externalSource",
+        "externalRequestId"
+      ]
+    },
+    {
+      "name": "createWikiPage",
+      "description": "Create a wiki page in a workspace (optional parent for child pages).",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "title"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "title"
+      ],
+      "optional": [
+        "body",
+        "parentId"
+      ]
+    },
+    {
+      "name": "deleteWikiAttachment",
+      "description": "Delete a wiki attachment. Default blocks delete when attachment URL is referenced in page markdown.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deleteIfReferenced": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "attachmentId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "attachmentId"
+      ],
+      "optional": [
+        "deleteIfReferenced"
+      ]
+    },
+    {
+      "name": "getActivity",
+      "description": "Fetch an activity by id (full details).",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "id"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getActivityCatalog",
+      "description": "Activity catalog (workspaces, statuses, types, users) scoped to the PAT owner. Used to validate that configured type/status keys exist before polling.",
+      "category": "catalog",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": [
+        "workspaceIds"
+      ]
+    },
+    {
+      "name": "getActivityChildren",
+      "description": "Compact child activities under a parent (default depth 1).",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": [
+        "depth",
+        "limit"
+      ]
+    },
+    {
+      "name": "getActivitySearchSchema",
+      "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).",
+      "category": "catalog",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "boardId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId"
+      ],
+      "optional": [
+        "activityTypeKey",
+        "boardId"
+      ]
+    },
+    {
+      "name": "getLastActivityComment",
+      "description": "Get the newest visible activity comment.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getLastWikiComment",
+      "description": "Get the newest visible wiki comment.",
+      "category": "wiki",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getWikiPage",
+      "description": "Fetch a wiki page by id (full markdown).",
+      "category": "wiki",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getWorkspaceHierarchySchema",
+      "description": "Hierarchy rules for createActivity and changeActivityParent.",
+      "category": "workspaces",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getWorkspaceSummary",
+      "description": "Permission-filtered workspace context for safe activity creation and field validation.",
+      "category": "workspaces",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "linkActivityToActivity",
+      "description": "Link two activities (relationType: relates_to | blocks | blocked_by).",
+      "category": "links",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceActivityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetActivityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relationType": {
+            "type": "string",
+            "enum": [
+              "relates_to",
+              "blocks",
+              "blocked_by"
+            ]
+          }
+        },
+        "required": [
+          "sourceActivityId",
+          "targetActivityId",
+          "relationType"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "sourceActivityId",
+        "targetActivityId",
+        "relationType"
+      ],
+      "optional": []
+    },
+    {
+      "name": "linkActivityToWikiPage",
+      "description": "Link an activity to a wiki page (relationType: documents | reference | specification | design).",
+      "category": "links",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relationType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "pageId"
+      ],
+      "optional": [
+        "relationType"
+      ]
+    },
+    {
+      "name": "listActivityComments",
+      "description": "List activity comments (newest first).",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": [
+        "limit"
+      ]
+    },
+    {
+      "name": "listActivityLinks",
+      "description": "List activity relations with explicit direction.",
+      "category": "links",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listActivityTransitions",
+      "description": "List allowed workflow transitions for the current activity state.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listMoveDestinationStatuses",
+      "description": "List workflow statuses for a destination activityTypeKey in a target workspace (for moveActivitiesToWorkspace). Use getWorkspaceSummary for available activityTypes.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "targetWorkspaceId",
+          "activityTypeKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "targetWorkspaceId",
+        "activityTypeKey"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listMoveTargetWorkspaces",
+      "description": "List workspaces the PAT can move activities into (CREATE_ACTIVITIES). Same-workspace remap is also allowed via moveActivitiesToWorkspace.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "listWikiComments",
+      "description": "List wiki page comments (newest first).",
+      "category": "wiki",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId"
+      ],
+      "optional": [
+        "limit"
+      ]
+    },
+    {
+      "name": "listWikiPageAttachments",
+      "description": "List attachments linked to a wiki page.",
+      "category": "wiki",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listWorkspaces",
+      "description": "List workspaces visible to the PAT owner (same as /home/workspaces).",
+      "category": "workspaces",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "moveActivitiesToWorkspace",
+      "description": "Move or remap one or more activities to a target workspace with a shared activityTypeKey and statusKey. Same-workspace keeps the activity key; cross-workspace allocates a new key. For status-only in the current workspace prefer transitionActivity.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1
+          },
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "activityTypeKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statusKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityIds",
+          "targetWorkspaceId",
+          "activityTypeKey",
+          "statusKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityIds",
+        "targetWorkspaceId",
+        "activityTypeKey",
+        "statusKey"
+      ],
+      "optional": []
+    },
+    {
+      "name": "renameWikiPage",
+      "description": "Rename a wiki page title (and slug). Requires lastKnownVersionNumber for optimistic concurrency. Does not change body.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lastKnownVersionNumber": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "pageId",
+          "title",
+          "lastKnownVersionNumber"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "title",
+        "lastKnownVersionNumber"
+      ],
+      "optional": []
+    },
+    {
+      "name": "replaceWikiAttachmentContent",
+      "description": "Replace file content for an existing wiki attachment (same attachmentId).",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "attachmentId",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "attachmentId",
+        "mimeType",
+        "contentBase64"
+      ],
+      "optional": [
+        "fileName"
+      ]
+    },
+    {
+      "name": "restoreActivity",
+      "description": "Restore an archived activity.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "searchActivities",
+      "description": "Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.",
+      "category": "search",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "statusKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "typeKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assigneeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "reporterIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "parentIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "priorityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "labels": {
+            "type": "object",
+            "properties": {
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "containsAny",
+                  "containsAll",
+                  "containsNone"
+                ]
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "operator",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fieldId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "fieldKey": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "q": {
+            "type": "string"
+          },
+          "updatedAfter": {
+            "type": "string"
+          },
+          "updatedBefore": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": [
+        "workspaceIds",
+        "statusKeys",
+        "typeKeys",
+        "assigneeIds",
+        "reporterIds",
+        "parentIds",
+        "priorityIds",
+        "labels",
+        "customFields",
+        "q",
+        "updatedAfter",
+        "updatedBefore",
+        "cursor",
+        "pageSize",
+        "fields"
+      ]
+    },
+    {
+      "name": "searchEverything",
+      "description": "Search activities + wiki (title + short summary).",
+      "category": "search",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "q"
+      ],
+      "optional": [
+        "workspaceId",
+        "limit"
+      ]
+    },
+    {
+      "name": "transitionActivity",
+      "description": "Apply a workflow transition by transitionKey (from listActivityTransitions). Prefer this for in-workspace status-only changes; use moveActivitiesToWorkspace to change workspace and/or activity type.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transitionKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "transitionKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "transitionKey"
+      ],
+      "optional": []
+    },
+    {
+      "name": "unlinkActivityRelation",
+      "description": "Remove a relation by relationId.",
+      "category": "links",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "relationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "relationId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "relationId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "updateActivity",
+      "description": "Update activity fields (UI-parity patch).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patch": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "id",
+          "patch"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "id",
+        "patch"
+      ],
+      "optional": []
+    },
+    {
+      "name": "updateActivityDescription",
+      "description": "Update only the activity description.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "description"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "description"
+      ],
+      "optional": []
+    },
+    {
+      "name": "updateActivityFields",
+      "description": "Update safe editable fields only (no status/parent/type/external metadata).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "activityId",
+          "fields"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "fields"
+      ],
+      "optional": []
+    },
+    {
+      "name": "updateWikiPage",
+      "description": "Replace full wiki body (optional optimistic concurrency).",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expectedUpdatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pageId",
+          "body"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "body"
+      ],
+      "optional": [
+        "expectedUpdatedAt"
+      ]
+    },
+    {
+      "name": "uploadWikiAttachment",
+      "description": "Upload a file to a wiki page (base64). Returns attachmentId and suggestedMarkup (images) or suggestedLinkMarkup (other files).",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alt": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          }
+        },
+        "required": [
+          "pageId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "fileName",
+        "mimeType",
+        "contentBase64"
+      ],
+      "optional": [
+        "alt",
+        "width",
+        "align"
+      ]
+    }
+  ]
+}

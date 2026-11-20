@@ -153,6 +153,34 @@ export function createNogiraMcpServer() {
     },
   );
 
+  // NGDEV-362-P4 — title/slug rename without body replace.
+  server.registerTool(
+    'renameWikiPage',
+    {
+      description:
+        'Rename a wiki page title (and slug). Requires lastKnownVersionNumber for optimistic concurrency. Does not change body.',
+      inputSchema: z.object({
+        pageId: z.string().uuid(),
+        title: z.string().min(1),
+        lastKnownVersionNumber: z.number().int().positive(),
+      }),
+    },
+    async ({ pageId, title, lastKnownVersionNumber }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/mcp/wiki/pages/${pageId}/rename`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title, lastKnownVersionNumber }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
   server.registerTool(
     'uploadWikiAttachment',
     {
