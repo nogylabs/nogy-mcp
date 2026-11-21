@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "catalog:generate": "npm run build && node dist/catalog/generate-catalog.js",
-    "test": "npm run build && node --test dist/auth/resolve-auth-header.test.js dist/catalog/public-catalog.test.js",
+    "test": "npm run build && node --test dist/auth/resolve-auth-header.test.js dist/catalog/public-catalog.test.js dist/mcp/time-ops-tools.test.js",
     "start": "node dist/index.js",
     "dev": "NODE_ENV=development node --watch dist/index.js"
   },
