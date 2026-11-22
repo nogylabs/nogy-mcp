@@ -72,7 +72,7 @@ type RegisteredTool = {
 };
 
 const WRITE_NAME_RE =
-  /^(create|update|change|transition|add|link|unlink|archive|restore|upload|replace|delete|rename|move)/i;
+  /^(create|update|change|transition|add|link|unlink|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
 
 function packageVersion(): string {
   try {
@@ -100,7 +100,7 @@ export function categorizeTool(name: string): ToolCategory {
   if (/listMove|moveActivities/.test(name)) return 'activities';
   if (/Workspace/.test(name)) return 'workspaces';
   if (
-    /Activity|Comment|transitionActivity|listActivityTransitions|archiveActivity|restoreActivity/.test(
+    /Activity|Comment|transitionActivity|listActivityTransitions|archiveActivity|restoreActivity|Worklog|MyTime|TimeSummary|PendingTime|EstimationDefaults|WorkingCalendar|bulkLogActivityTime|logActivityTime/.test(
       name,
     )
   ) {

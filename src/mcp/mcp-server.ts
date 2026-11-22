@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { authContextFromExtra } from './tool-auth-context.js';
 import { registerActivityOpsTools } from './activity-ops-tools.js';
+import { registerTimeOpsTools } from './time-ops-tools.js';
 
 type CoreClient = { coreUrl: string };
 
@@ -29,12 +30,16 @@ async function coreFetchJson<T>(
 export function createNogiraMcpServer() {
   const server = new McpServer(
     { name: 'nogira-mcp', version: '0.1.0' },
-    { instructions: 'NoGira MCP adapter. Tools call /api/mcp/* in nogira-core.' },
+    {
+      instructions:
+        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/*; time-tracking tools call product /api/activities/* REST only.',
+    },
   );
 
   const client: CoreClient = { coreUrl: process.env.NOGIRA_CORE_URL || '' };
 
   registerActivityOpsTools(server, client, authContextFromExtra);
+  registerTimeOpsTools(server, client, authContextFromExtra);
 
   server.registerTool(
     'searchEverything',

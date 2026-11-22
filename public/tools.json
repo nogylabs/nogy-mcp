@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-16T17:42:00.189Z",
-  "toolCount": 40,
+  "generatedAt": "2026-11-21T12:16:42.817Z",
+  "toolCount": 50,
   "tools": [
     {
       "name": "addActivityComment",
@@ -86,6 +86,96 @@
         "activityId"
       ],
       "optional": []
+    },
+    {
+      "name": "bulkLogActivityTime",
+      "description": "Log time across multiple activities by orchestrating POST /api/activities/:id/worklogs. Max 50 items; each item max 31 days. Per-item results; not atomic; never blind-retry successful creates. Duplicates are allowed by REST.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activityId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "workDate": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "minutes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1440
+                      },
+                      "startMinute": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1439
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "workDate",
+                      "minutes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 31
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "authorUserId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "activityId",
+                "days"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "previewOnly": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "items"
+      ],
+      "optional": [
+        "previewOnly"
+      ]
     },
     {
       "name": "changeActivityParent",
@@ -260,6 +350,41 @@
       ]
     },
     {
+      "name": "deleteActivityWorklog",
+      "description": "Soft-delete an authorized worklog (DELETE …/worklogs/:entryId). Requires version; destructive — confirm with the user first.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activityId",
+          "entryId",
+          "version"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "entryId",
+        "version"
+      ],
+      "optional": []
+    },
+    {
       "name": "deleteWikiAttachment",
       "description": "Delete a wiki attachment. Default blocks delete when attachment URL is referenced in page markdown.",
       "category": "wiki",
@@ -374,6 +499,30 @@
       ]
     },
     {
+      "name": "getActivityPendingTimeSuggestions",
+      "description": "Read-only pending automatic time suggestions (GET …/sessions/pending-suggestions). Does not confirm sessions — confirmation remains UI/REST-only.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
       "name": "getActivitySearchSchema",
       "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).",
       "category": "catalog",
@@ -407,6 +556,30 @@
         "activityTypeKey",
         "boardId"
       ]
+    },
+    {
+      "name": "getActivityTimeSummary",
+      "description": "Activity estimate and spent rollups (GET /api/activities/:id/time-summary). Use REST totalSpentMinutes/directMinutes/childrenMinutes — do not double-count ancestors.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
     },
     {
       "name": "getLastActivityComment",
@@ -457,6 +630,56 @@
       "optional": []
     },
     {
+      "name": "getMyTime",
+      "description": "Personal My Time calendar/table for the PAT owner (GET /api/activities/my-time). from/to required YYYY-MM-DD. Day/week/month rollups beyond dayTotals/periodTotalMinutes are computed by the MCP client from this payload — not a separate report API.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "optional": [
+        "workspaceId"
+      ]
+    },
+    {
+      "name": "getSystemWorkingCalendar",
+      "description": "Read system working calendar (GET /api/system/settings/working-calendar). Admin-gated by REST — members receive 403.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": []
+    },
+    {
       "name": "getWikiPage",
       "description": "Fetch a wiki page by id (full markdown).",
       "category": "wiki",
@@ -477,6 +700,30 @@
       },
       "required": [
         "pageId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getWorkspaceEstimationDefaults",
+      "description": "Read workspace estimation/tracking defaults (GET /api/workspaces/:id/estimation-defaults).",
+      "category": "workspaces",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId"
       ],
       "optional": []
     },
@@ -683,6 +930,41 @@
       "optional": []
     },
     {
+      "name": "listActivityWorklogs",
+      "description": "List manual/confirmed worklogs for an activity (GET /api/activities/:id/worklogs). Paginated via cursor.",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": [
+        "limit",
+        "cursor"
+      ]
+    },
+    {
       "name": "listMoveDestinationStatuses",
       "description": "List workflow statuses for a destination activityTypeKey in a target workspace (for moveActivitiesToWorkspace). Use getWorkspaceSummary for available activityTypes.",
       "category": "activities",
@@ -794,6 +1076,81 @@
       },
       "required": [],
       "optional": []
+    },
+    {
+      "name": "logActivityTime",
+      "description": "Create manual worklog day(s) on one activity (POST /api/activities/:id/worklogs). Max 31 days per call. Optional authorUserId only when REST allows on-behalf logging.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "workDate": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                },
+                "startMinute": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1439
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "workDate",
+                "minutes"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 31
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorUserId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId",
+          "days"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "days"
+      ],
+      "optional": [
+        "description",
+        "authorUserId"
+      ]
     },
     {
       "name": "moveActivitiesToWorkspace",
@@ -1278,6 +1635,68 @@
         "fields"
       ],
       "optional": []
+    },
+    {
+      "name": "updateActivityWorklog",
+      "description": "Update an authorized worklog (PATCH …/worklogs/:entryId). Requires version; 409 on conflict.",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startMinute": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1439
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "activityId",
+          "entryId",
+          "version"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "entryId",
+        "version"
+      ],
+      "optional": [
+        "minutes",
+        "description",
+        "startMinute"
+      ]
     },
     {
       "name": "updateWikiPage",
