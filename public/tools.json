@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-23T00:33:04.465Z",
+  "generatedAt": "2026-11-29T08:42:28.997Z",
   "toolCount": 61,
   "tools": [
     {
@@ -717,7 +717,7 @@
     },
     {
       "name": "getActivity",
-      "description": "Fetch an activity by id (full details).",
+      "description": "Fetch an activity by id. fieldValues keep optionId and stored columns, and add fieldKey, fieldName, fieldType, optionLabel, and options (id, key, label) for selects.",
       "category": "activities",
       "operation": "read",
       "inputSchema": {
@@ -826,7 +826,7 @@
     },
     {
       "name": "getActivitySearchSchema",
-      "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).",
+      "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline option id/label pairs for a workspace. Includes field scheme, screen fields, and published or disabled form fields. activityTypeKey and boardId still fail closed. Call before searchActivities so filters use option ids.",
       "category": "catalog",
       "operation": "read",
       "inputSchema": {
@@ -1089,7 +1089,7 @@
     },
     {
       "name": "getWorkspaceSummary",
-      "description": "Permission-filtered workspace context for safe activity creation and field validation.",
+      "description": "Permission-filtered workspace context for safe activity creation and field validation. availableFields includes the field scheme, screen fields, and published or disabled form fields, with option id and label.",
       "category": "workspaces",
       "operation": "read",
       "inputSchema": {
@@ -1740,7 +1740,7 @@
     },
     {
       "name": "searchActivities",
-      "description": "Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.",
+      "description": "Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. customFields keep value as the stored id or scalar and add fieldKey, fieldName, fieldType, optionLabel, and options. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.",
       "category": "search",
       "operation": "read",
       "inputSchema": {

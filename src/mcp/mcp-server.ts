@@ -295,7 +295,8 @@ export function createNogiraMcpServer() {
   server.registerTool(
     'getActivity',
     {
-      description: 'Fetch an activity by id (full details).',
+      description:
+        'Fetch an activity by id. fieldValues keep optionId and stored columns, and add fieldKey, fieldName, fieldType, optionLabel, and options (id, key, label) for selects.',
       inputSchema: z.object({ id: z.string().uuid() }),
     },
     async ({ id }, extra) => {

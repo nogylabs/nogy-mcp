@@ -54,7 +54,7 @@ export function registerActivityOpsTools(
 
   register(
     'getWorkspaceSummary',
-    'Permission-filtered workspace context for safe activity creation and field validation.',
+    'Permission-filtered workspace context for safe activity creation and field validation. availableFields includes the field scheme, screen fields, and published or disabled form fields, with option id and label.',
     z.object({ workspaceId: z.string().uuid() }),
     async ({ workspaceId }, authHeader) =>
       coreFetchJson(client, `/api/mcp/workspaces/${workspaceId}/summary`, undefined, authHeader),
@@ -380,7 +380,7 @@ export function registerActivityOpsTools(
   // NGDEV-362-P1: searchable field schema (keys, operators, valueIdentifier).
   register(
     'getActivitySearchSchema',
-    'Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).',
+    'Return searchable activity field keys, operators, valueIdentifier types, and inline option id/label pairs for a workspace. Includes field scheme, screen fields, and published or disabled form fields. activityTypeKey and boardId still fail closed. Call before searchActivities so filters use option ids.',
     z.object({
       workspaceId: z.string().uuid(),
       activityTypeKey: z.string().min(1).optional(),
@@ -398,7 +398,7 @@ export function registerActivityOpsTools(
   // NG-724-P9-B / NGDEV-362-P1: search via UI engine + projected fields.
   register(
     'searchActivities',
-    'Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.',
+    'Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. customFields keep value as the stored id or scalar and add fieldKey, fieldName, fieldType, optionLabel, and options. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.',
     z.object({
       workspaceIds: z.array(z.string().uuid()).optional(),
       statusKeys: z.array(z.string().min(1)).optional(),
