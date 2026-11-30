@@ -46,8 +46,12 @@ describe('public MCP catalog (NGDEV-362-P5)', () => {
     assert.equal(categorizeTool('getWikiPage'), 'wiki');
     assert.equal(categorizeTool('listWorkspaces'), 'workspaces');
     assert.equal(categorizeTool('linkActivityToWikiPage'), 'links');
+    assert.equal(categorizeTool('listActivityAttachments'), 'activities');
+    assert.equal(categorizeTool('uploadWikiAttachment'), 'wiki');
     assert.equal(operationForTool('getWikiPage', {}), 'read');
     assert.equal(operationForTool('updateWikiPage', {}), 'write');
     assert.equal(operationForTool('renameWikiPage', {}), 'write');
+    assert.equal(operationForTool('uploadActivityAttachment', {}), 'write');
+    assert.equal(operationForTool('deleteActivityAttachment', {}), 'write');
   });
 });

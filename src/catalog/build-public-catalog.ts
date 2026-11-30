@@ -108,7 +108,7 @@ export function categorizeTool(name: string): ToolCategory {
   ) {
     return 'links';
   }
-  if (/Wiki|Attachment/.test(name)) return 'wiki';
+  if (/Wiki/.test(name)) return 'wiki';
   if (/listMove|moveActivities/.test(name)) return 'activities';
   if (/Workspace/.test(name) || name === 'createWorkspace') return 'workspaces';
   if (

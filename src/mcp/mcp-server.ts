@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { authContextFromExtra } from './tool-auth-context.js';
 import { registerActivityOpsTools } from './activity-ops-tools.js';
+import { registerActivityAttachmentTools } from './activity-attachment-tools.js';
 import { registerTimeOpsTools } from './time-ops-tools.js';
 import { registerCatalogueOpsTools } from './catalogue-ops-tools.js';
 import { registerWorkspaceCreateTools } from './workspace-create-tools.js';
@@ -34,13 +35,14 @@ export function createNogiraMcpServer() {
     { name: 'nogira-mcp', version: '0.1.0' },
     {
       instructions:
-        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/*; time-tracking and catalogue/workspace-create tools call product REST.',
+        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/* where available; activity attachments, time-tracking, catalogue, and workspace-create tools call product REST.',
     },
   );
 
   const client: CoreClient = { coreUrl: process.env.NOGIRA_CORE_URL || '' };
 
   registerActivityOpsTools(server, client, authContextFromExtra);
+  registerActivityAttachmentTools(server, client, authContextFromExtra);
   registerTimeOpsTools(server, client, authContextFromExtra);
   registerCatalogueOpsTools(server, client, authContextFromExtra);
   registerWorkspaceCreateTools(server, client, authContextFromExtra);
@@ -113,7 +115,7 @@ export function createNogiraMcpServer() {
     'changeWikiPageParent',
     {
       description:
-        'Change a wiki page parent (reparent). Use Wiki Home page id for root. Preserves children and attachments.',
+        'Change a wiki page parent inside its current workspace. Use the Wiki Home page id for root. Does not change workspace. Preserves children and attachments. To move into another workspace, use moveWikiPage.',
       inputSchema: z.object({
         pageId: z.string().uuid(),
         newParentId: z.string().uuid(),
@@ -129,6 +131,36 @@ export function createNogiraMcpServer() {
           method: 'PATCH',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ newParentId, position }),
+        },
+        authHeader,
+      );
+      return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
+    },
+  );
+
+  server.registerTool(
+    'moveWikiPage',
+    {
+      description:
+        'Move a wiki page and its child pages to a parent in the same or another workspace. Calls the product move API. Omit parentPageId or pass null to place the page under Wiki Home in the target workspace. Wiki Home itself cannot be moved.',
+      inputSchema: z.object({
+        pageId: z.string().uuid(),
+        targetWorkspaceId: z.string().uuid(),
+        parentPageId: z.string().uuid().nullable().optional(),
+      }),
+    },
+    async ({ pageId, targetWorkspaceId, parentPageId }, extra) => {
+      const { authHeader } = authContextFromExtra(extra);
+      const result = await coreFetchJson<any>(
+        client,
+        `/api/wiki/pages/${pageId}/move`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            targetWorkspaceId,
+            ...(parentPageId === undefined ? {} : { parentPageId }),
+          }),
         },
         authHeader,
       );

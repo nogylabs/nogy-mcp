@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T08:42:28.997Z",
-  "toolCount": 61,
+  "generatedAt": "2026-11-30T09:11:14.196Z",
+  "toolCount": 66,
   "tools": [
     {
       "name": "addActivityComment",
@@ -256,7 +256,7 @@
     },
     {
       "name": "changeWikiPageParent",
-      "description": "Change a wiki page parent (reparent). Use Wiki Home page id for root. Preserves children and attachments.",
+      "description": "Change a wiki page parent inside its current workspace. Use the Wiki Home page id for root. Does not change workspace. Preserves children and attachments. To move into another workspace, use moveWikiPage.",
       "category": "wiki",
       "operation": "write",
       "inputSchema": {
@@ -610,6 +610,36 @@
         "portfolioTemplate",
         "ownerId"
       ]
+    },
+    {
+      "name": "deleteActivityAttachment",
+      "description": "Delete an activity attachment (product DELETE /api/activities/:activityId/attachments/:attachmentId).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId",
+          "attachmentId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "attachmentId"
+      ],
+      "optional": []
     },
     {
       "name": "deleteActivityWorklog",
@@ -1237,6 +1267,30 @@
       "optional": []
     },
     {
+      "name": "listActivityAttachments",
+      "description": "List file attachments on an activity (product GET /api/activities/:activityId/attachments).",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
+    },
+    {
       "name": "listActivityComments",
       "description": "List activity comments (newest first).",
       "category": "activities",
@@ -1638,6 +1692,49 @@
       "optional": []
     },
     {
+      "name": "moveWikiPage",
+      "description": "Move a wiki page and its child pages to a parent in the same or another workspace. Calls the product move API. Omit parentPageId or pass null to place the page under Wiki Home in the target workspace. Wiki Home itself cannot be moved.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentPageId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pageId",
+          "targetWorkspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "targetWorkspaceId"
+      ],
+      "optional": [
+        "parentPageId"
+      ]
+    },
+    {
       "name": "renameWikiPage",
       "description": "Rename a wiki page title (and slug). Requires lastKnownVersionNumber for optimistic concurrency. Does not change body.",
       "category": "wiki",
@@ -1670,6 +1767,54 @@
         "pageId",
         "title",
         "lastKnownVersionNumber"
+      ],
+      "optional": []
+    },
+    {
+      "name": "replaceActivityAttachment",
+      "description": "Overwrite an activity attachment by deleting the existing file then uploading a new one on the same product attachment endpoints (no separate replace API).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "attachmentId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "attachmentId",
+        "fileName",
+        "mimeType",
+        "contentBase64"
       ],
       "optional": []
     },
@@ -2277,6 +2422,48 @@
       "optional": [
         "expectedUpdatedAt"
       ]
+    },
+    {
+      "name": "uploadActivityAttachment",
+      "description": "Upload a file to an activity. Accepts base64 and posts multipart to product POST /api/activities/:activityId/attachments (field name file).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "fileName",
+        "mimeType",
+        "contentBase64"
+      ],
+      "optional": []
     },
     {
       "name": "uploadWikiAttachment",
