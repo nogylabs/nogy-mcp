@@ -226,6 +226,66 @@ export function registerCatalogueOpsTools(
       ),
   );
 
+  // NG-787-P3 — product release versions (NoGira Platform release reservations).
+  register(
+    'listProductVersions',
+    'List versions of a catalogue Product (GET /api/catalogue/products/{productId}/versions). Defaults to status=all so existing version names are visible before reserving a new one.',
+    z.object({
+      productId: z.string().uuid(),
+      status: z.enum(['all', 'active', 'PLANNED', 'RELEASED', 'ARCHIVED']).optional(),
+    }),
+    async ({ productId, status }, authHeader) => {
+      const qs = new URLSearchParams({ status: status ?? 'all' });
+      return coreFetchJson(
+        client,
+        `/api/catalogue/products/${productId}/versions?${qs.toString()}`,
+        undefined,
+        authHeader,
+      );
+    },
+  );
+
+  register(
+    'createProductVersion',
+    'Create a version on a catalogue Product (POST /api/catalogue/products/{productId}/versions). Use status PLANNED to reserve a release. A duplicate name returns 409; list versions and reuse the existing one instead.',
+    z.object({
+      productId: z.string().uuid(),
+      name: z.string().min(1),
+      description: z.string().optional(),
+      status: z.enum(['PLANNED', 'RELEASED']).optional(),
+      startDate: z.string().optional(),
+      plannedReleaseDate: z.string().optional(),
+      actualReleaseDate: z.string().optional(),
+    }),
+    async ({ productId, ...body }, authHeader) =>
+      coreFetchJson(client, `/api/catalogue/products/${productId}/versions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }, authHeader),
+  );
+
+  register(
+    'updateProductVersion',
+    'Update a catalogue Product version (PATCH /api/catalogue/products/{productId}/versions/{versionId}). Set status RELEASED with actualReleaseDate after DEMO verification. A duplicate name returns 409.',
+    z.object({
+      productId: z.string().uuid(),
+      versionId: z.string().uuid(),
+      name: z.string().min(1).optional(),
+      description: z.string().optional(),
+      status: z.enum(['PLANNED', 'RELEASED', 'ARCHIVED']).optional(),
+      startDate: z.string().nullable().optional(),
+      plannedReleaseDate: z.string().nullable().optional(),
+      actualReleaseDate: z.string().nullable().optional(),
+    }),
+    async ({ productId, versionId, ...body }, authHeader) =>
+      coreFetchJson(client, `/api/catalogue/products/${productId}/versions/${versionId}`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }, authHeader),
+  );
+
   // Keep kindPluralSchema referenced for future typed helpers / lint
   void kindPluralSchema;
 }

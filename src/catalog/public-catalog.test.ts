@@ -9,6 +9,15 @@ import {
 } from './build-public-catalog.js';
 
 describe('public MCP catalog (NGDEV-362-P5)', () => {
+  it('exposes the NG-787-P3 product version tools under catalog', () => {
+    const { tools } = buildPublicCatalog();
+    for (const name of ['listProductVersions', 'createProductVersion', 'updateProductVersion']) {
+      const entry = tools.tools.find((t) => t.name === name);
+      assert.ok(entry, `${name} missing from /tools.json`);
+      assert.equal(entry.category, 'catalog');
+    }
+  });
+
   it('tool names match live registered tools exactly', () => {
     const server = createNogiraMcpServer();
     const registered = listRegisteredToolNames(server);
@@ -48,8 +57,14 @@ describe('public MCP catalog (NGDEV-362-P5)', () => {
     assert.equal(categorizeTool('linkActivityToWikiPage'), 'links');
     assert.equal(categorizeTool('listActivityAttachments'), 'activities');
     assert.equal(categorizeTool('uploadWikiAttachment'), 'wiki');
+    assert.equal(categorizeTool('listProductVersions'), 'catalog');
+    assert.equal(categorizeTool('createProductVersion'), 'catalog');
+    assert.equal(categorizeTool('updateProductVersion'), 'catalog');
     assert.equal(operationForTool('getWikiPage', {}), 'read');
     assert.equal(operationForTool('updateWikiPage', {}), 'write');
+    assert.equal(operationForTool('listProductVersions', {}), 'read');
+    assert.equal(operationForTool('createProductVersion', {}), 'write');
+    assert.equal(operationForTool('updateProductVersion', {}), 'write');
     assert.equal(operationForTool('renameWikiPage', {}), 'write');
     assert.equal(operationForTool('uploadActivityAttachment', {}), 'write');
     assert.equal(operationForTool('deleteActivityAttachment', {}), 'write');

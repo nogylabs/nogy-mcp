@@ -96,7 +96,10 @@ export function categorizeTool(name: string): ToolCategory {
     name.startsWith('linkCatalogue') ||
     name.startsWith('unlinkCatalogue') ||
     name.startsWith('attachCatalogue') ||
-    name.startsWith('detachCatalogue')
+    name.startsWith('detachCatalogue') ||
+    name === 'listProductVersions' ||
+    name === 'createProductVersion' ||
+    name === 'updateProductVersion'
   ) {
     return 'catalog';
   }

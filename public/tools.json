@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T09:11:14.196Z",
-  "toolCount": 66,
+  "generatedAt": "2026-12-03T16:06:03.320Z",
+  "toolCount": 69,
   "tools": [
     {
       "name": "addActivityComment",
@@ -494,6 +494,61 @@
         "description",
         "ownerUserId",
         "workspaceIds"
+      ]
+    },
+    {
+      "name": "createProductVersion",
+      "description": "Create a version on a catalogue Product (POST /api/catalogue/products/{productId}/versions). Use status PLANNED to reserve a release. A duplicate name returns 409; list versions and reuse the existing one instead.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "RELEASED"
+            ]
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "plannedReleaseDate": {
+            "type": "string"
+          },
+          "actualReleaseDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "productId",
+        "name"
+      ],
+      "optional": [
+        "description",
+        "status",
+        "startDate",
+        "plannedReleaseDate",
+        "actualReleaseDate"
       ]
     },
     {
@@ -1502,6 +1557,42 @@
       "optional": []
     },
     {
+      "name": "listProductVersions",
+      "description": "List versions of a catalogue Product (GET /api/catalogue/products/{productId}/versions). Defaults to status=all so existing version names are visible before reserving a new one.",
+      "category": "catalog",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "all",
+              "active",
+              "PLANNED",
+              "RELEASED",
+              "ARCHIVED"
+            ]
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "productId"
+      ],
+      "optional": [
+        "status"
+      ]
+    },
+    {
       "name": "listWikiComments",
       "description": "List wiki page comments (newest first).",
       "category": "wiki",
@@ -2386,6 +2477,76 @@
         "name",
         "description",
         "ownerUserId"
+      ]
+    },
+    {
+      "name": "updateProductVersion",
+      "description": "Update a catalogue Product version (PATCH /api/catalogue/products/{productId}/versions/{versionId}). Set status RELEASED with actualReleaseDate after DEMO verification. A duplicate name returns 409.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "RELEASED",
+              "ARCHIVED"
+            ]
+          },
+          "startDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plannedReleaseDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actualReleaseDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "productId",
+          "versionId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "productId",
+        "versionId"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "status",
+        "startDate",
+        "plannedReleaseDate",
+        "actualReleaseDate"
       ]
     },
     {
