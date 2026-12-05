@@ -30,22 +30,35 @@ async function coreFetchJson<T>(
   return json as T;
 }
 
-export function createNogiraMcpServer() {
-  const server = new McpServer(
-    { name: 'nogira-mcp', version: '0.1.0' },
-    {
-      instructions:
-        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/* where available; activity attachments, time-tracking, catalogue, and workspace-create tools call product REST.',
+type RegisteredToolDefinition = {
+  name: string;
+  config: unknown;
+  cb: unknown;
+};
+
+let cachedToolDefinitions: RegisteredToolDefinition[] | undefined;
+
+function buildToolDefinitions(): RegisteredToolDefinition[] {
+  const definitions: RegisteredToolDefinition[] = [];
+  const collector = {
+    registerTool(name: string, config: unknown, cb: unknown) {
+      definitions.push({ name, config, cb });
     },
-  );
+  } as unknown as McpServer;
 
-  const client: CoreClient = { coreUrl: process.env.NOGIRA_CORE_URL || '' };
+  const client: CoreClient = {
+    get coreUrl() {
+      return process.env.NOGIRA_CORE_URL || '';
+    },
+  };
 
-  registerActivityOpsTools(server, client, authContextFromExtra);
-  registerActivityAttachmentTools(server, client, authContextFromExtra);
-  registerTimeOpsTools(server, client, authContextFromExtra);
-  registerCatalogueOpsTools(server, client, authContextFromExtra);
-  registerWorkspaceCreateTools(server, client, authContextFromExtra);
+  registerActivityOpsTools(collector, client, authContextFromExtra);
+  registerActivityAttachmentTools(collector, client, authContextFromExtra);
+  registerTimeOpsTools(collector, client, authContextFromExtra);
+  registerCatalogueOpsTools(collector, client, authContextFromExtra);
+  registerWorkspaceCreateTools(collector, client, authContextFromExtra);
+
+  const server = collector;
 
   server.registerTool(
     'searchEverything',
@@ -362,6 +375,33 @@ export function createNogiraMcpServer() {
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     },
   );
+
+  return definitions;
+}
+
+function getSharedToolDefinitions(): RegisteredToolDefinition[] {
+  if (!cachedToolDefinitions) {
+    cachedToolDefinitions = buildToolDefinitions();
+  }
+  return cachedToolDefinitions;
+}
+
+export function createNogiraMcpServer() {
+  const server = new McpServer(
+    { name: 'nogira-mcp', version: '0.1.0' },
+    {
+      instructions:
+        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/* where available; activity attachments, time-tracking, catalogue, and workspace-create tools call product REST.',
+    },
+  );
+
+  for (const def of getSharedToolDefinitions()) {
+    (server.registerTool as (name: string, config: unknown, cb: unknown) => void)(
+      def.name,
+      def.config,
+      def.cb,
+    );
+  }
 
   return server;
 }

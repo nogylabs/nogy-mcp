@@ -74,14 +74,19 @@ type RegisteredTool = {
 const WRITE_NAME_RE =
   /^(create|update|change|transition|add|link|unlink|attach|detach|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
 
+let cachedPackageVersion: string | undefined;
+
 function packageVersion(): string {
+  if (cachedPackageVersion) return cachedPackageVersion;
   try {
     const here = dirname(fileURLToPath(import.meta.url));
     const pkgPath = join(here, '..', '..', 'package.json');
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version?: string };
-    return pkg.version || '0.1.0';
+    cachedPackageVersion = pkg.version || '0.1.0';
+    return cachedPackageVersion;
   } catch {
-    return '0.1.0';
+    cachedPackageVersion = '0.1.0';
+    return cachedPackageVersion;
   }
 }
 
@@ -169,16 +174,16 @@ export function listRegisteredToolNames(server: ReturnType<typeof createNogiraMc
   return Object.keys(tools || {}).sort();
 }
 
-export function buildPublicCatalog(options?: {
-  publicBaseUrlHint?: string;
-  now?: Date;
-}): PublicCatalogBundle {
+let cachedPublicTools: PublicToolEntry[] | undefined;
+
+function getCachedPublicTools(): PublicToolEntry[] {
+  if (cachedPublicTools) return cachedPublicTools;
+
   const server = createNogiraMcpServer();
   const registered = (server as any)._registeredTools as Record<string, RegisteredTool>;
-  const generatedAt = (options?.now ?? new Date()).toISOString();
   const names = Object.keys(registered || {}).sort();
 
-  const tools: PublicToolEntry[] = names.map((name) => {
+  cachedPublicTools = names.map((name) => {
     const tool = registered[name] || {};
     const inputSchema = zodInputToJsonSchema(tool.inputSchema);
     const { required, optional } = requiredOptionalFromSchema(inputSchema);
@@ -192,6 +197,16 @@ export function buildPublicCatalog(options?: {
       optional,
     };
   });
+
+  return cachedPublicTools;
+}
+
+export function buildPublicCatalog(options?: {
+  publicBaseUrlHint?: string;
+  now?: Date;
+}): PublicCatalogBundle {
+  const generatedAt = (options?.now ?? new Date()).toISOString();
+  const tools = getCachedPublicTools();
 
   const toolsCatalog: PublicToolsCatalog = {
     schemaVersion: 1,
