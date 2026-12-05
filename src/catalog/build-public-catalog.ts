@@ -72,7 +72,7 @@ type RegisteredTool = {
 };
 
 const WRITE_NAME_RE =
-  /^(create|update|change|transition|add|link|unlink|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
+  /^(create|update|change|transition|add|link|unlink|attach|detach|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
 
 function packageVersion(): string {
   try {
@@ -89,6 +89,18 @@ export function categorizeTool(name: string): ToolCategory {
   if (name === 'searchEverything' || name === 'searchActivities') return 'search';
   if (name === 'getActivityCatalog' || name === 'getActivitySearchSchema') return 'catalog';
   if (
+    name.startsWith('listCatalogue') ||
+    name.startsWith('getCatalogue') ||
+    name.startsWith('createCatalogue') ||
+    name.startsWith('updateCatalogue') ||
+    name.startsWith('linkCatalogue') ||
+    name.startsWith('unlinkCatalogue') ||
+    name.startsWith('attachCatalogue') ||
+    name.startsWith('detachCatalogue')
+  ) {
+    return 'catalog';
+  }
+  if (
     name === 'listActivityLinks' ||
     name.startsWith('linkActivity') ||
     name.startsWith('unlinkActivity') ||
@@ -96,9 +108,9 @@ export function categorizeTool(name: string): ToolCategory {
   ) {
     return 'links';
   }
-  if (/Wiki|Attachment/.test(name)) return 'wiki';
+  if (/Wiki/.test(name)) return 'wiki';
   if (/listMove|moveActivities/.test(name)) return 'activities';
-  if (/Workspace/.test(name)) return 'workspaces';
+  if (/Workspace/.test(name) || name === 'createWorkspace') return 'workspaces';
   if (
     /Activity|Comment|transitionActivity|listActivityTransitions|archiveActivity|restoreActivity|Worklog|MyTime|TimeSummary|PendingTime|EstimationDefaults|WorkingCalendar|bulkLogActivityTime|logActivityTime/.test(
       name,

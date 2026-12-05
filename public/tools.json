@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-21T12:16:42.817Z",
-  "toolCount": 50,
+  "generatedAt": "2026-11-30T09:11:14.196Z",
+  "toolCount": 66,
   "tools": [
     {
       "name": "addActivityComment",
@@ -84,6 +84,46 @@
       },
       "required": [
         "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "attachCatalogueToWorkspace",
+      "description": "Attach a Product/Service/Component to a workspace (PUT /api/workspaces/:id/catalogue/…). Requires CONFIGURE_WORKSPACE.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "kind",
+          "entityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "kind",
+        "entityId"
       ],
       "optional": []
     },
@@ -216,7 +256,7 @@
     },
     {
       "name": "changeWikiPageParent",
-      "description": "Change a wiki page parent (reparent). Use Wiki Home page id for root. Preserves children and attachments.",
+      "description": "Change a wiki page parent inside its current workspace. Use the Wiki Home page id for root. Does not change workspace. Preserves children and attachments. To move into another workspace, use moveWikiPage.",
       "category": "wiki",
       "operation": "write",
       "inputSchema": {
@@ -310,6 +350,153 @@
       ]
     },
     {
+      "name": "createCatalogueComponent",
+      "description": "Create a Component (POST /api/catalogue/components). Admin/System Admin. Optional workspaceIds attach on create.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description",
+        "ownerUserId",
+        "workspaceIds"
+      ]
+    },
+    {
+      "name": "createCatalogueProduct",
+      "description": "Create a Product (POST /api/catalogue/products). Admin/System Admin. Optional workspaceIds attach on create.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description",
+        "ownerUserId",
+        "workspaceIds"
+      ]
+    },
+    {
+      "name": "createCatalogueService",
+      "description": "Create a Service (POST /api/catalogue/services). Admin/System Admin. Optional workspaceIds attach on create.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "name"
+      ],
+      "optional": [
+        "description",
+        "ownerUserId",
+        "workspaceIds"
+      ]
+    },
+    {
       "name": "createWikiPage",
       "description": "Create a wiki page in a workspace (optional parent for child pages).",
       "category": "wiki",
@@ -348,6 +535,111 @@
         "body",
         "parentId"
       ]
+    },
+    {
+      "name": "createWorkspace",
+      "description": "Create a workspace (POST /api/workspaces). Types: PORTFOLIO (optional portfolioTemplate SAFE_FULL|SAFE_BASIC|WATERFALL), DEVELOPMENT, CUSTOM, OPS, BIZ_DEV, MARKETING. Optional parentId (Portfolio). Clones DEFAULT schemes like the UI.",
+      "category": "workspaces",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,12}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PORTFOLIO",
+              "DEVELOPMENT",
+              "CUSTOM",
+              "OPS",
+              "BIZ_DEV",
+              "MARKETING"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "PRIVATE"
+            ]
+          },
+          "portfolioTemplate": {
+            "type": "string",
+            "enum": [
+              "SAFE_FULL",
+              "SAFE_BASIC",
+              "WATERFALL"
+            ]
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "name",
+          "key",
+          "type"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "name",
+        "key",
+        "type"
+      ],
+      "optional": [
+        "description",
+        "parentId",
+        "visibility",
+        "portfolioTemplate",
+        "ownerId"
+      ]
+    },
+    {
+      "name": "deleteActivityAttachment",
+      "description": "Delete an activity attachment (product DELETE /api/activities/:activityId/attachments/:attachmentId).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId",
+          "attachmentId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "attachmentId"
+      ],
+      "optional": []
     },
     {
       "name": "deleteActivityWorklog",
@@ -414,8 +706,48 @@
       ]
     },
     {
+      "name": "detachCatalogueFromWorkspace",
+      "description": "Detach a catalogue entity from a workspace (DELETE). Historical activity refs are preserved.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "kind",
+          "entityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "kind",
+        "entityId"
+      ],
+      "optional": []
+    },
+    {
       "name": "getActivity",
-      "description": "Fetch an activity by id (full details).",
+      "description": "Fetch an activity by id. fieldValues keep optionId and stored columns, and add fieldKey, fieldName, fieldType, optionLabel, and options (id, key, label) for selects.",
       "category": "activities",
       "operation": "read",
       "inputSchema": {
@@ -524,7 +856,7 @@
     },
     {
       "name": "getActivitySearchSchema",
-      "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline options for a workspace. Call before searchActivities so filters use stable keys/IDs (not display names).",
+      "description": "Return searchable activity field keys, operators, valueIdentifier types, and inline option id/label pairs for a workspace. Includes field scheme, screen fields, and published or disabled form fields. activityTypeKey and boardId still fail closed. Call before searchActivities so filters use option ids.",
       "category": "catalog",
       "operation": "read",
       "inputSchema": {
@@ -578,6 +910,40 @@
       },
       "required": [
         "activityId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getCatalogueEntity",
+      "description": "Get one catalogue entity with relationships and workspace associations.",
+      "category": "catalog",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "kind",
+        "id"
       ],
       "optional": []
     },
@@ -753,7 +1119,7 @@
     },
     {
       "name": "getWorkspaceSummary",
-      "description": "Permission-filtered workspace context for safe activity creation and field validation.",
+      "description": "Permission-filtered workspace context for safe activity creation and field validation. availableFields includes the field scheme, screen fields, and published or disabled form fields, with option id and label.",
       "category": "workspaces",
       "operation": "read",
       "inputSchema": {
@@ -849,6 +1215,80 @@
       "optional": [
         "relationType"
       ]
+    },
+    {
+      "name": "linkCatalogueEntities",
+      "description": "Link two catalogue entities (PUT …/relationships/…). Allowed pairs: product↔service, product↔component, service↔component.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relatedKind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "relatedId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "relatedKind",
+          "relatedId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "kind",
+        "id",
+        "relatedKind",
+        "relatedId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "listActivityAttachments",
+      "description": "List file attachments on an activity (product GET /api/activities/:activityId/attachments).",
+      "category": "activities",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId"
+      ],
+      "optional": []
     },
     {
       "name": "listActivityComments",
@@ -961,6 +1401,59 @@
       ],
       "optional": [
         "limit",
+        "cursor"
+      ]
+    },
+    {
+      "name": "listCatalogueEntities",
+      "description": "List catalogue entities by kind (GET /api/catalogue/{products|services|components}).",
+      "category": "catalog",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "all"
+            ]
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "kind"
+      ],
+      "optional": [
+        "q",
+        "status",
+        "pageSize",
         "cursor"
       ]
     },
@@ -1199,6 +1692,49 @@
       "optional": []
     },
     {
+      "name": "moveWikiPage",
+      "description": "Move a wiki page and its child pages to a parent in the same or another workspace. Calls the product move API. Omit parentPageId or pass null to place the page under Wiki Home in the target workspace. Wiki Home itself cannot be moved.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetWorkspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentPageId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "pageId",
+          "targetWorkspaceId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "pageId",
+        "targetWorkspaceId"
+      ],
+      "optional": [
+        "parentPageId"
+      ]
+    },
+    {
       "name": "renameWikiPage",
       "description": "Rename a wiki page title (and slug). Requires lastKnownVersionNumber for optimistic concurrency. Does not change body.",
       "category": "wiki",
@@ -1231,6 +1767,54 @@
         "pageId",
         "title",
         "lastKnownVersionNumber"
+      ],
+      "optional": []
+    },
+    {
+      "name": "replaceActivityAttachment",
+      "description": "Overwrite an activity attachment by deleting the existing file then uploading a new one on the same product attachment endpoints (no separate replace API).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attachmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "attachmentId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "attachmentId",
+        "fileName",
+        "mimeType",
+        "contentBase64"
       ],
       "optional": []
     },
@@ -1301,7 +1885,7 @@
     },
     {
       "name": "searchActivities",
-      "description": "Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.",
+      "description": "Activity search (same engine as UI). Default fields: id/key/summary/status/activityType. Request labels/priority/assignee/customFields via fields[]. customFields keep value as the stored id or scalar and add fieldKey, fieldName, fieldType, optionLabel, and options. Filters: statusKeys, typeKeys, assigneeIds, reporterIds, parentIds, priorityIds, labels operators, customFields. Prefer getActivitySearchSchema before building filters.",
       "category": "search",
       "operation": "read",
       "inputSchema": {
@@ -1548,6 +2132,56 @@
       "optional": []
     },
     {
+      "name": "unlinkCatalogueEntities",
+      "description": "Unlink two catalogue entities (DELETE …/relationships/…).",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relatedKind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "relatedId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "relatedKind",
+          "relatedId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "kind",
+        "id",
+        "relatedKind",
+        "relatedId"
+      ],
+      "optional": []
+    },
+    {
       "name": "updateActivity",
       "description": "Update activity fields (UI-parity patch).",
       "category": "activities",
@@ -1699,6 +2333,62 @@
       ]
     },
     {
+      "name": "updateCatalogueEntity",
+      "description": "Update catalogue entity name/description/owner (PATCH). Type is immutable.",
+      "category": "catalog",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "component"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "ownerUserId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "optional": [
+        "name",
+        "description",
+        "ownerUserId"
+      ]
+    },
+    {
       "name": "updateWikiPage",
       "description": "Replace full wiki body (optional optimistic concurrency).",
       "category": "wiki",
@@ -1732,6 +2422,48 @@
       "optional": [
         "expectedUpdatedAt"
       ]
+    },
+    {
+      "name": "uploadActivityAttachment",
+      "description": "Upload a file to an activity. Accepts base64 and posts multipart to product POST /api/activities/:activityId/attachments (field name file).",
+      "category": "activities",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mimeType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentBase64": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "activityId",
+          "fileName",
+          "mimeType",
+          "contentBase64"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "activityId",
+        "fileName",
+        "mimeType",
+        "contentBase64"
+      ],
+      "optional": []
     },
     {
       "name": "uploadWikiAttachment",
