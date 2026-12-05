@@ -1,13 +1,9 @@
-import express from 'express';
 import { loadEnv } from './config/env.js';
-import { CoreHttpClient } from './core-http/client.js';
-import { registerHealthRoutes } from './http/health.routes.js';
 import { startMcpStdioServer } from './mcp/mcp-server.js';
 import { startMcpHttpServer } from './mcp/http-server.js';
 
 async function main() {
   const env = loadEnv();
-  const core = new CoreHttpClient(env.coreUrl);
 
   if (env.transport === 'stdio') {
     if (process.env.NOGIRA_MCP_ENABLED !== 'true') {
@@ -24,11 +20,32 @@ async function main() {
     return;
   }
 
-  // Primary transport (NG-705): HTTP Streamable HTTP endpoint on /mcp.
+  // Primary transport: Streamable HTTP endpoint on /mcp.
   // Auth is per-request via passthrough Authorization header.
-  await startMcpHttpServer({ host: env.host, port: env.port });
+  const handle = await startMcpHttpServer({
+    host: env.host,
+    port: env.port,
+    coreUrl: env.coreUrl,
+    sessionIdleTtlMs: env.sessionIdleTtlMs,
+    sessionSweepIntervalMs: env.sessionSweepIntervalMs,
+    maxSessions: env.maxSessions,
+    metricsLogIntervalMs: env.metricsLogIntervalMs,
+  });
 
-  // Health server is handled by the MCP Express app.
+  const shutdown = (signal: string) => {
+    void handle
+      .close()
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        process.stderr.write(`nogira-mcp: shutdown error (${signal}): ${msg}\n`);
+      })
+      .finally(() => {
+        process.exit(0);
+      });
+  };
+
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 }
 
 main().catch((err) => {
@@ -37,4 +54,3 @@ main().catch((err) => {
   process.stderr.write(`nogira-mcp: fatal: ${message}\n`);
   process.exit(1);
 });
-
