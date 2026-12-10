@@ -35,6 +35,7 @@ describe('public MCP catalog (NGDEV-362-P5)', () => {
     // tokenPrefix hint "ng_pat_" is public; reject embedded long token-like values
     assert.ok(!/"ng_pat_[A-Za-z0-9]{20,}"/.test(JSON.stringify({ mcp, tools })));
     assert.ok(!JSON.stringify(mcp).toLowerCase().includes('jwt_secret'));
+    assert.ok(!JSON.stringify(mcp).includes('NOGY_CORE_URL'));
     assert.ok(!JSON.stringify(mcp).includes('NOGIRA_CORE_URL'));
 
     for (const t of tools.tools) {

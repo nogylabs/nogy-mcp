@@ -1,13 +1,14 @@
 import { loadEnv } from './config/env.js';
 import { startMcpStdioServer } from './mcp/mcp-server.js';
 import { startMcpHttpServer } from './mcp/http-server.js';
+import { envNogy } from './config/nogy-env.js';
 
 async function main() {
   const env = loadEnv();
 
   if (env.transport === 'stdio') {
-    if (process.env.NOGIRA_MCP_ENABLED !== 'true') {
-      process.stdout.write('nogira-mcp: disabled (set NOGIRA_MCP_ENABLED=true)\n');
+    if (envNogy(process.env, 'MCP_ENABLED') !== 'true') {
+      process.stdout.write('nogy-mcp: disabled (set NOGY_MCP_ENABLED=true)\n');
       return;
     }
     // Developer-only transport. For product/remote path use HTTP.
@@ -15,8 +16,8 @@ async function main() {
     return;
   }
 
-  if (process.env.NOGIRA_MCP_ENABLED !== 'true') {
-    process.stdout.write('nogira-mcp: disabled (set NOGIRA_MCP_ENABLED=true)\n');
+  if (envNogy(process.env, 'MCP_ENABLED') !== 'true') {
+    process.stdout.write('nogy-mcp: disabled (set NOGY_MCP_ENABLED=true)\n');
     return;
   }
 

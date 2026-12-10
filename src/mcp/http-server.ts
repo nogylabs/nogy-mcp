@@ -18,6 +18,7 @@ import {
   DEFAULT_SESSION_IDLE_TTL_MS,
   DEFAULT_SESSION_SWEEP_INTERVAL_MS,
 } from '../config/env.js';
+import { envNogy } from '../config/nogy-env.js';
 
 export type McpHttpServerOptions = {
   host: string;
@@ -71,7 +72,7 @@ type SessionRecord = {
 type EvictReason = 'closed' | 'expired' | 'failed-init' | 'shutdown';
 
 function mcpJsonBodyLimitBytes(): number {
-  const raw = process.env.NOGIRA_UPLOAD_MAX_BYTES;
+  const raw = envNogy(process.env, 'UPLOAD_MAX_BYTES');
   const parsed = raw ? Number(raw) : 15 * 1024 * 1024;
   const uploadMax = Number.isFinite(parsed) && parsed > 0 ? parsed : 15 * 1024 * 1024;
   return Math.ceil((uploadMax * 4) / 3) + 1_048_576;
@@ -115,7 +116,7 @@ export async function startMcpHttpServer(
 ): Promise<McpHttpServerHandle> {
   const app = createExpressApp(params.host);
   const router = express.Router();
-  const coreUrl = (params.coreUrl ?? process.env.NOGIRA_CORE_URL ?? '').replace(/\/+$/, '');
+  const coreUrl = (params.coreUrl ?? envNogy(process.env, 'CORE_URL') ?? '').replace(/\/+$/, '');
   registerHealthRoutes(router, new CoreHttpClient(coreUrl));
   registerCatalogRoutes(router);
   app.use(router);

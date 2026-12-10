@@ -1,3 +1,4 @@
+import { readRequiredNogy } from './nogy-env.js';
 export type McpTransport = 'stdio' | 'http' | 'sse';
 
 export type EnvConfig = {
@@ -60,7 +61,7 @@ function readLogLevel(raw: string | undefined): EnvConfig['logLevel'] {
 }
 
 export function loadEnv(): EnvConfig {
-  const coreUrl = readRequired('NOGIRA_CORE_URL').replace(/\/+$/, '');
+  const coreUrl = readRequiredNogy('CORE_URL').replace(/\/+$/, '');
   const transport = readTransport(process.env.MCP_TRANSPORT);
   const host = process.env.MCP_HOST || '0.0.0.0';
   const port = readPositiveInt('MCP_PORT', 3100);

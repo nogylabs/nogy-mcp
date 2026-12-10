@@ -280,8 +280,8 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     });
     await new Promise<void>((resolve) => slowCore.listen(0, '127.0.0.1', () => resolve()));
     const corePort = (slowCore.address() as AddressInfo).port;
-    const prevCoreUrl = process.env.NOGIRA_CORE_URL;
-    process.env.NOGIRA_CORE_URL = `http://127.0.0.1:${corePort}`;
+    const prevCoreUrl = process.env.NOGY_CORE_URL;
+    process.env.NOGY_CORE_URL = `http://127.0.0.1:${corePort}`;
 
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
@@ -324,9 +324,9 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
       assert.equal(srv.getStats().sessionsExpired, 1);
     } finally {
       if (prevCoreUrl === undefined) {
-        delete process.env.NOGIRA_CORE_URL;
+        delete process.env.NOGY_CORE_URL;
       } else {
-        process.env.NOGIRA_CORE_URL = prevCoreUrl;
+        process.env.NOGY_CORE_URL = prevCoreUrl;
       }
       await srv.close();
       await new Promise<void>((resolve) => slowCore.close(() => resolve()));

@@ -7,6 +7,7 @@ import { registerActivityAttachmentTools } from './activity-attachment-tools.js'
 import { registerTimeOpsTools } from './time-ops-tools.js';
 import { registerCatalogueOpsTools } from './catalogue-ops-tools.js';
 import { registerWorkspaceCreateTools } from './workspace-create-tools.js';
+import { envNogy } from '../config/nogy-env.js';
 
 type CoreClient = { coreUrl: string };
 
@@ -48,7 +49,7 @@ function buildToolDefinitions(): RegisteredToolDefinition[] {
 
   const client: CoreClient = {
     get coreUrl() {
-      return process.env.NOGIRA_CORE_URL || '';
+      return envNogy(process.env, 'CORE_URL') || '';
     },
   };
 
