@@ -35,5 +35,5 @@
 ### Operator checklist (self-hosted / hosted)
 
 - [ ] MCP access logs redact or omit `pat` query parameter
-- [ ] `/health` and `/ready` documented without `?pat=`
+- [ ] `/mcp/health` and `/mcp/ready` documented without `?pat=`
 - [ ] Primary docs recommend header auth; URL PAT documented as secondary

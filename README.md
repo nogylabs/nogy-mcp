@@ -13,7 +13,7 @@ MCP protocol adapter for NoGira (**NG-704**, **NG-716** URL PAT bridge).
 Environment variables:
 
 ```text
-NOGIRA_CORE_URL
+NOGY_CORE_URL
 MCP_TRANSPORT=stdio|sse|http
 MCP_HOST=0.0.0.0
 MCP_PORT=3100
@@ -27,8 +27,8 @@ LOG_LEVEL=info
   - `GET /` or `GET /mcp.json` — server metadata + auth requirements
   - `GET /tools.json` — all registered tools + JSON Schema
 - Health endpoints:
-  - `GET /health`
-  - `GET /ready` (checks core reachability)
+  - `GET /mcp/health`
+  - `GET /mcp/ready` (checks core reachability)
 
 Regenerate committed snapshots: `npm run catalog:generate` → `public/mcp.json`, `public/tools.json`.
 

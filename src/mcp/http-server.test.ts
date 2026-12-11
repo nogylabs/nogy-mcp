@@ -280,8 +280,8 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     });
     await new Promise<void>((resolve) => slowCore.listen(0, '127.0.0.1', () => resolve()));
     const corePort = (slowCore.address() as AddressInfo).port;
-    const prevCoreUrl = process.env.NOGIRA_CORE_URL;
-    process.env.NOGIRA_CORE_URL = `http://127.0.0.1:${corePort}`;
+    const prevCoreUrl = process.env.NOGY_CORE_URL;
+    process.env.NOGY_CORE_URL = `http://127.0.0.1:${corePort}`;
 
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
@@ -324,9 +324,9 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
       assert.equal(srv.getStats().sessionsExpired, 1);
     } finally {
       if (prevCoreUrl === undefined) {
-        delete process.env.NOGIRA_CORE_URL;
+        delete process.env.NOGY_CORE_URL;
       } else {
-        process.env.NOGIRA_CORE_URL = prevCoreUrl;
+        process.env.NOGY_CORE_URL = prevCoreUrl;
       }
       await srv.close();
       await new Promise<void>((resolve) => slowCore.close(() => resolve()));
@@ -374,7 +374,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     }
   });
 
-  it('emits aggregate telemetry without session IDs or PATs and keeps /health minimal', async () => {
+  it('emits aggregate telemetry without session IDs or PATs and keeps /mcp/health minimal', async () => {
     const snapshots: McpRuntimeStats[] = [];
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
@@ -387,7 +387,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const fakePat = 'ng_pat_sensitive_test_token_value_999';
 
     try {
-      const healthRes = await fetch(`${baseUrl}/health`);
+      const healthRes = await fetch(`${baseUrl}/mcp/health`);
       assert.equal(healthRes.status, 200);
       assert.deepEqual(await healthRes.json(), { ok: true });
 

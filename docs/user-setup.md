@@ -35,7 +35,7 @@ This document is for NoGira engineers/operators validating MCP end-to-end.
 | NoGira deployment | `https://<tenant>.mcp.<domain>/mcp?pat=<ng_pat_*>` |
 | Customer self-hosted | `https://<mcp-host>/mcp?pat=<ng_pat_*>` |
 
-Valid `<mcp-host>` examples: `acme.mcp.nogira.eu`, `uat.mcp.nogira.io`, `mcp.company.com`, `acme.mcp.company.com`.
+Valid `<mcp-host>` examples: `mcp.company.com`, `acme.mcp.company.com`, `mcp.example.com`.
 
 ### Connect from Cursor (header auth — preferred)
 
