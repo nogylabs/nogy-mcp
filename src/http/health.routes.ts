@@ -2,11 +2,12 @@ import type { Router } from 'express';
 import { CoreHttpClient } from '../core-http/client.js';
 
 export function registerHealthRoutes(router: Router, core: CoreHttpClient) {
-  router.get('/health', (_req, res) => {
+  // Under /mcp so single-host Caddy can use handle /mcp* (path preserved), same pattern as core /api*.
+  router.get('/mcp/health', (_req, res) => {
     res.status(200).json({ ok: true });
   });
 
-  router.get('/ready', async (_req, res) => {
+  router.get('/mcp/ready', async (_req, res) => {
     const ok = await core.getHealth();
     if (!ok) {
       res.status(503).json({ ok: false, coreReachable: false });

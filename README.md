@@ -27,8 +27,8 @@ LOG_LEVEL=info
   - `GET /` or `GET /mcp.json` — server metadata + auth requirements
   - `GET /tools.json` — all registered tools + JSON Schema
 - Health endpoints:
-  - `GET /health`
-  - `GET /ready` (checks core reachability)
+  - `GET /mcp/health`
+  - `GET /mcp/ready` (checks core reachability)
 
 Regenerate committed snapshots: `npm run catalog:generate` → `public/mcp.json`, `public/tools.json`.
 

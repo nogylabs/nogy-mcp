@@ -244,7 +244,7 @@ export function buildPublicCatalog(options?: {
       mcpProtocol: 'Initialize a Streamable HTTP session on /mcp, then use standard MCP tools/list.',
       catalogPaths: ['/', '/mcp.json', '/tools.json'],
     },
-    healthPaths: ['/health', '/ready'],
+    healthPaths: ['/mcp/health', '/mcp/ready'],
     toolCount: tools.length,
     toolsCatalogPath: '/tools.json',
   };

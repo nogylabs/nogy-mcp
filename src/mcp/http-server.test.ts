@@ -374,7 +374,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     }
   });
 
-  it('emits aggregate telemetry without session IDs or PATs and keeps /health minimal', async () => {
+  it('emits aggregate telemetry without session IDs or PATs and keeps /mcp/health minimal', async () => {
     const snapshots: McpRuntimeStats[] = [];
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
@@ -387,7 +387,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const fakePat = 'ng_pat_sensitive_test_token_value_999';
 
     try {
-      const healthRes = await fetch(`${baseUrl}/health`);
+      const healthRes = await fetch(`${baseUrl}/mcp/health`);
       assert.equal(healthRes.status, 200);
       assert.deepEqual(await healthRes.json(), { ok: true });
 

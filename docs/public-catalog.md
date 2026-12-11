@@ -7,8 +7,8 @@
 | `GET /` or `GET /mcp.json` | none | Public server metadata + auth requirements |
 | `GET /tools.json` | none | Full tool catalog (JSON Schema per tool) |
 | `POST/GET /mcp` | PAT | MCP Streamable HTTP protocol (tools/list, tool calls) |
-| `GET /health` | none | Liveness |
-| `GET /ready` | none | Readiness (core reachable) |
+| `GET /mcp/health` | none | Liveness |
+| `GET /mcp/ready` | none | Readiness (core reachable) |
 
 Examples:
 
