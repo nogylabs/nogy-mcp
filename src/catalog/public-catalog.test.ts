@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createNogiraMcpServer } from '../mcp/mcp-server.js';
+import { createNogyMcpServer } from '../mcp/mcp-server.js';
 import {
   buildPublicCatalog,
   categorizeTool,
@@ -19,7 +19,7 @@ describe('public MCP catalog (NGDEV-362-P5)', () => {
   });
 
   it('tool names match live registered tools exactly', () => {
-    const server = createNogiraMcpServer();
+    const server = createNogyMcpServer();
     const registered = listRegisteredToolNames(server);
     const { tools } = buildPublicCatalog();
     const catalogNames = tools.tools.map((t) => t.name).sort();

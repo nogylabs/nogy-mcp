@@ -38,7 +38,7 @@ async function main() {
       .close()
       .catch((err) => {
         const msg = err instanceof Error ? err.message : String(err);
-        process.stderr.write(`nogira-mcp: shutdown error (${signal}): ${msg}\n`);
+        process.stderr.write(`nogy-mcp: shutdown error (${signal}): ${msg}\n`);
       })
       .finally(() => {
         process.exit(0);
@@ -52,6 +52,6 @@ async function main() {
 main().catch((err) => {
   // Never log secrets. Keep errors concise.
   const message = err instanceof Error ? err.message : String(err);
-  process.stderr.write(`nogira-mcp: fatal: ${message}\n`);
+  process.stderr.write(`nogy-mcp: fatal: ${message}\n`);
   process.exit(1);
 });

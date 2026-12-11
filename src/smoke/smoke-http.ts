@@ -22,7 +22,7 @@ async function main() {
     );
   }
 
-  const client = new Client({ name: 'nogira-mcp-smoke', version: '0.0.0' });
+  const client = new Client({ name: 'nogy-mcp-smoke', version: '0.0.0' });
   const transport = new StreamableHTTPClientTransport(url, transportOptions);
 
   await client.connect(transport);

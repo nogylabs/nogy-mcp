@@ -1,4 +1,4 @@
-# Connect to NoGira MCP
+# Connect to NoGy MCP
 
 ## Endpoints
 
@@ -17,7 +17,7 @@ Examples:
 
 ## Authentication
 
-1. Create a **Personal Access Token** in NoGira (Settings).
+1. Create a **Personal Access Token** in NoGy (Settings).
 2. Prefer header: `Authorization: Bearer <ng_pat_…>`.
 3. Headerless clients may use `https://…/mcp?pat=<ng_pat_…>` (NG-716). **Never** commit tokens.
 
@@ -39,10 +39,10 @@ Examples:
 
 ## Regenerating the catalog
 
-Registered tools are the source of truth (`createNogiraMcpServer`).
+Registered tools are the source of truth (`createNogyMcpServer`).
 
 ```bash
-cd nogira-mcp
+cd nogy-mcp
 npm run catalog:generate
 ```
 

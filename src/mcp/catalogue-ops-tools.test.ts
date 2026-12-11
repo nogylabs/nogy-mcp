@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { registerCatalogueOpsTools } from './catalogue-ops-tools.js';
 
-// NG-787-P3 — product version tools against a mocked nogira-core REST surface.
+// NG-787-P3 — product version tools against a mocked nogy-core REST surface.
 
 const CORE_URL = 'http://core.test';
-const PRODUCT_ID = 'ce0c1329-2f70-49c7-887b-488580e2c9ea'; // NoGira Platform
+const PRODUCT_ID = 'ce0c1329-2f70-49c7-887b-488580e2c9ea'; // NoGy Platform
 const VERSION_ID = '0f7d2b1e-6a55-4c1d-9d7b-2a8e4f1c9b30';
 
 type Handler = (args: any) => Promise<any>;

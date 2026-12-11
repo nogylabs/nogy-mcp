@@ -387,12 +387,12 @@ function getSharedToolDefinitions(): RegisteredToolDefinition[] {
   return cachedToolDefinitions;
 }
 
-export function createNogiraMcpServer() {
+export function createNogyMcpServer() {
   const server = new McpServer(
-    { name: 'nogira-mcp', version: '0.1.0' },
+    { name: 'nogy-mcp', version: '0.1.0' },
     {
       instructions:
-        'NoGira MCP adapter. Activity/wiki ops use /api/mcp/* where available; activity attachments, time-tracking, catalogue, and workspace-create tools call product REST.',
+        'NoGy MCP adapter. Activity/wiki ops use /api/mcp/* where available; activity attachments, time-tracking, catalogue, and workspace-create tools call product REST.',
     },
   );
 
@@ -408,7 +408,7 @@ export function createNogiraMcpServer() {
 }
 
 export async function startMcpStdioServer() {
-  const server = createNogiraMcpServer();
+  const server = createNogyMcpServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
 }
