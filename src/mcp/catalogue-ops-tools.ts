@@ -226,7 +226,7 @@ export function registerCatalogueOpsTools(
       ),
   );
 
-  // NG-787-P3 — product release versions (NoGira Platform release reservations).
+  // NG-787-P3 — product release versions (NoGy Platform release reservations).
   register(
     'listProductVersions',
     'List versions of a catalogue Product (GET /api/catalogue/products/{productId}/versions). Defaults to status=all so existing version names are visible before reserving a new one.',

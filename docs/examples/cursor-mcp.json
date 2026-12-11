@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "http://localhost:3100/mcp",
       "headers": {

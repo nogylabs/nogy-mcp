@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "name": "nogira-mcp",
+  "name": "nogy-mcp",
   "version": "0.1.0",
-  "description": "NoGira MCP adapter (Streamable HTTP). Tools forward to nogira-core /api/mcp/* with PAT auth.",
+  "description": "NoGy MCP adapter (Streamable HTTP). Tools forward to nogy-core /api/mcp/* with PAT auth.",
   "generatedAt": "2026-12-11T03:03:50.344Z",
   "transport": {
     "type": "streamable_http",
@@ -14,9 +14,9 @@
     "tokenPrefix": "ng_pat_",
     "queryParamBridge": "pat",
     "notes": [
-      "Create a Personal Access Token in NoGira (Settings). Prefer Authorization: Bearer <token>.",
+      "Create a Personal Access Token in NoGy (Settings). Prefer Authorization: Bearer <token>.",
       "Headerless clients may use ?pat=<token> on the /mcp URL (NG-716 bridge). Do not commit tokens.",
-      "All authorization and RBAC are enforced by nogira-core — this node only forwards the PAT."
+      "All authorization and RBAC are enforced by nogy-core — this node only forwards the PAT."
     ]
   },
   "discovery": {

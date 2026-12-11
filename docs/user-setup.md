@@ -1,17 +1,17 @@
-## NoGira MCP — User setup (local + hosted)
+## NoGy MCP — User setup (local + hosted)
 
-This document is for NoGira engineers/operators validating MCP end-to-end.
+This document is for NoGy engineers/operators validating MCP end-to-end.
 
 > **NG-716:** URL `?pat=` is a temporary bridge for headerless clients (ChatGPT). Prefer header auth when supported.
 
 ### What you need
 
-- A running NoGira stack (UI + core + mcp).
+- A running NoGy stack (UI + core + mcp).
 - A **Personal Access Token** (PAT) starting with `ng_pat_`.
 
 ### Create a PAT
 
-1. Open NoGira UI: `http://localhost:3003`
+1. Open NoGy UI: `http://localhost:3003`
 2. Go to **Account → Personal Access Tokens**
 3. Create a token and copy it (you can revoke it later)
 
@@ -20,7 +20,7 @@ This document is for NoGira engineers/operators validating MCP end-to-end.
 | Variable | Meaning |
 |----------|---------|
 | `<tenant>` | Customer / environment identifier |
-| `<domain>` | DNS root (e.g. `nogira.io`, `nogira.eu`) |
+| `<domain>` | DNS root (e.g. `example.com`, `nogy.cloud`) |
 | `<mcp-host>` | Operator MCP hostname (self-hosted) |
 
 | Service | Pattern |
@@ -32,7 +32,7 @@ This document is for NoGira engineers/operators validating MCP end-to-end.
 | Model | Headerless MCP URL |
 |-------|-------------------|
 | Local | `http://localhost:3100/mcp?pat=<ng_pat_*>` |
-| NoGira deployment | `https://<tenant>.mcp.<domain>/mcp?pat=<ng_pat_*>` |
+| NoGy deployment | `https://<tenant>.mcp.<domain>/mcp?pat=<ng_pat_*>` |
 | Customer self-hosted | `https://<mcp-host>/mcp?pat=<ng_pat_*>` |
 
 Valid `<mcp-host>` examples: `mcp.company.com`, `acme.mcp.company.com`, `mcp.example.com`.
@@ -44,7 +44,7 @@ Add to `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "http://localhost:3100/mcp",
       "headers": {
@@ -62,7 +62,7 @@ See `docs/examples/cursor-mcp.json`.
 ```json
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "https://<tenant>.mcp.<domain>/mcp?pat=<PASTE_PAT>"
     }
@@ -77,14 +77,14 @@ See `docs/examples/chatgpt-mcp-url.json`.
 **Header mode:**
 
 ```bash
-cd nogira-mcp
+cd nogy-mcp
 MCP_AUTHORIZATION="Bearer <PASTE_PAT>" node dist/smoke/smoke-http.js
 ```
 
 **URL `?pat=` mode:**
 
 ```bash
-cd nogira-mcp
+cd nogy-mcp
 MCP_PAT="<PASTE_PAT>" node dist/smoke/smoke-http.js
 ```
 

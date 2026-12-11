@@ -1,6 +1,6 @@
 import { zodToJsonSchema } from 'zod-to-json-schema';
 import type { ZodTypeAny } from 'zod';
-import { createNogiraMcpServer } from '../mcp/mcp-server.js';
+import { createNogyMcpServer } from '../mcp/mcp-server.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -169,7 +169,7 @@ function requiredOptionalFromSchema(schema: Record<string, unknown>): {
 }
 
 /** List registered tool names from a live McpServer instance (source of truth). */
-export function listRegisteredToolNames(server: ReturnType<typeof createNogiraMcpServer>): string[] {
+export function listRegisteredToolNames(server: ReturnType<typeof createNogyMcpServer>): string[] {
   const tools = (server as any)._registeredTools as Record<string, RegisteredTool> | undefined;
   return Object.keys(tools || {}).sort();
 }
@@ -179,7 +179,7 @@ let cachedPublicTools: PublicToolEntry[] | undefined;
 function getCachedPublicTools(): PublicToolEntry[] {
   if (cachedPublicTools) return cachedPublicTools;
 
-  const server = createNogiraMcpServer();
+  const server = createNogyMcpServer();
   const registered = (server as any)._registeredTools as Record<string, RegisteredTool>;
   const names = Object.keys(registered || {}).sort();
 
@@ -217,10 +217,10 @@ export function buildPublicCatalog(options?: {
 
   const mcp: PublicMcpMetadata = {
     schemaVersion: 1,
-    name: 'nogira-mcp',
+    name: 'nogy-mcp',
     version: packageVersion(),
     description:
-      'NoGira MCP adapter (Streamable HTTP). Tools forward to nogira-core /api/mcp/* with PAT auth.',
+      'NoGy MCP adapter (Streamable HTTP). Tools forward to nogy-core /api/mcp/* with PAT auth.',
     generatedAt,
     transport: {
       type: 'streamable_http',
@@ -235,9 +235,9 @@ export function buildPublicCatalog(options?: {
       tokenPrefix: 'ng_pat_',
       queryParamBridge: 'pat',
       notes: [
-        'Create a Personal Access Token in NoGira (Settings). Prefer Authorization: Bearer <token>.',
+        'Create a Personal Access Token in NoGy (Settings). Prefer Authorization: Bearer <token>.',
         'Headerless clients may use ?pat=<token> on the /mcp URL (NG-716 bridge). Do not commit tokens.',
-        'All authorization and RBAC are enforced by nogira-core — this node only forwards the PAT.',
+        'All authorization and RBAC are enforced by nogy-core — this node only forwards the PAT.',
       ],
     },
     discovery: {

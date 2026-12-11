@@ -1,11 +1,11 @@
-## NoGira MCP — Security notes (MVP1)
+## NoGy MCP — Security notes (MVP1)
 
 > **NG-716:** URL `?pat=` auth is a **temporary interoperability bridge** for headerless MCP clients (e.g. ChatGPT). Prefer `Authorization: Bearer` when the client supports it. Future OAuth should replace URL PAT in primary docs without changing MCP tools or core APIs.
 
 ### Threat model (simple)
 
 - MCP clients are untrusted by default.
-- `nogira-mcp` is an adapter; **`nogira-core` remains the authority** for:
+- `nogy-mcp` is an adapter; **`nogy-core` remains the authority** for:
   - PAT validation
   - RBAC/permission checks
   - domain rule enforcement
@@ -16,8 +16,8 @@
 
 **Headerless fallback (NG-716):** clients that cannot set headers may use `https://<mcp-host>/mcp?pat=<ng_pat_*>`. Header wins when both are present.
 
-- `nogira-mcp` forwards the resolved `Authorization` value to `nogira-core`.
-- `nogira-mcp` stores **no** user PATs (no session exchange, no cache, no DB).
+- `nogy-mcp` forwards the resolved `Authorization` value to `nogy-core`.
+- `nogy-mcp` stores **no** user PATs (no session exchange, no cache, no DB).
 
 ### PAT hygiene
 
@@ -28,7 +28,7 @@
 
 ### Logging
 
-- Do not log `Authorization` headers or `?pat=` values in **`nogira-mcp`** application logs.
+- Do not log `Authorization` headers or `?pat=` values in **`nogy-mcp`** application logs.
 - **Reverse proxies** (nginx, Traefik, Caddy, ALB, Cloudflare) must **not log `pat` query values** — configure access-log redaction or omit query strings on MCP routes. Primary leak risk: proxy access logs, not browser history.
 - When debugging protocol failures, log only request ids / session ids (transport-level) and high-level error codes.
 

@@ -8,7 +8,7 @@ import {
   hostHeaderValidation,
   localhostHostValidation,
 } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
-import { createNogiraMcpServer } from './mcp-server.js';
+import { createNogyMcpServer } from './mcp-server.js';
 import { CoreHttpClient } from '../core-http/client.js';
 import { registerHealthRoutes } from '../http/health.routes.js';
 import { registerCatalogRoutes } from '../http/catalog.routes.js';
@@ -349,7 +349,7 @@ export async function startMcpHttpServer(
 
     let transport: StreamableHTTPServerTransport | undefined;
     try {
-      const server = createNogiraMcpServer();
+      const server = createNogyMcpServer();
       transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: () => randomUUID(),
         onsessioninitialized: (sid: string) => {
