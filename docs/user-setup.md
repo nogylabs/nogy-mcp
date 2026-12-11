@@ -20,7 +20,7 @@ This document is for NoGy engineers/operators validating MCP end-to-end.
 | Variable | Meaning |
 |----------|---------|
 | `<tenant>` | Customer / environment identifier |
-| `<domain>` | DNS root (e.g. `nogira.io`, `nogira.eu`) |
+| `<domain>` | DNS root (e.g. `example.com`, `nogy.cloud`) |
 | `<mcp-host>` | Operator MCP hostname (self-hosted) |
 
 | Service | Pattern |
@@ -44,7 +44,7 @@ Add to `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "http://localhost:3100/mcp",
       "headers": {
@@ -62,7 +62,7 @@ See `docs/examples/cursor-mcp.json`.
 ```json
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "https://<tenant>.mcp.<domain>/mcp?pat=<PASTE_PAT>"
     }

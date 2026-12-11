@@ -30,7 +30,7 @@ COPY --from=build /app/dist ./dist
 EXPOSE ${MCP_PORT}
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD curl -fsS "http://localhost:${MCP_PORT}/health" >/dev/null 2>&1 || exit 1
+  CMD curl -fsS "http://localhost:${MCP_PORT}/mcp/health" >/dev/null 2>&1 || exit 1
 
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "dist/index.js"]

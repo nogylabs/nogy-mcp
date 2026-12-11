@@ -26,7 +26,7 @@ Examples:
 ```json
 {
   "mcpServers": {
-    "nogira": {
+    "nogy": {
       "transport": "streamable_http",
       "url": "https://mcp.example.com/mcp",
       "headers": {
