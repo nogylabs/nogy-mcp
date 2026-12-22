@@ -38,7 +38,7 @@ function decodeBase64(contentBase64: string): Buffer {
   return buf;
 }
 
-async function uploadMultipart(params: {
+export async function uploadMultipart(params: {
   client: CoreClient;
   activityId: string;
   fileName: string;

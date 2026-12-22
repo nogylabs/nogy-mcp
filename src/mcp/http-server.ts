@@ -1,3 +1,4 @@
+import {uploadMaxBytes} from './create-attachments.js';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
@@ -72,9 +73,7 @@ type SessionRecord = {
 type EvictReason = 'closed' | 'expired' | 'failed-init' | 'shutdown';
 
 function mcpJsonBodyLimitBytes(): number {
-  const raw = envNogy(process.env, 'UPLOAD_MAX_BYTES');
-  const parsed = raw ? Number(raw) : 15 * 1024 * 1024;
-  const uploadMax = Number.isFinite(parsed) && parsed > 0 ? parsed : 15 * 1024 * 1024;
+  const uploadMax=uploadMaxBytes();
   return Math.ceil((uploadMax * 4) / 3) + 1_048_576;
 }
 

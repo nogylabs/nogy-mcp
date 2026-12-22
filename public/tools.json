@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T03:03:50.344Z",
-  "toolCount": 69,
+  "generatedAt": "2026-12-22T11:34:23.370Z",
+  "toolCount": 77,
   "tools": [
     {
       "name": "addActivityComment",
@@ -34,6 +34,64 @@
       "optional": []
     },
     {
+      "name": "addDeskRequestMessage",
+      "description": "Preview the request key, audience and exact body to the user. Send only after confirmation. PUBLIC replies reach customers. INTERNAL notes stay private. Reuse the same key only for identical retries. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "audience": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "INTERNAL"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{16,100}$"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "portalId",
+          "publicRef",
+          "audience",
+          "body",
+          "idempotencyKey"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "portalId",
+        "publicRef",
+        "audience",
+        "body",
+        "idempotencyKey"
+      ],
+      "optional": []
+    },
+    {
       "name": "addWikiComment",
       "description": "Add a flat comment to a wiki page.",
       "category": "wiki",
@@ -62,6 +120,174 @@
         "body"
       ],
       "optional": []
+    },
+    {
+      "name": "applyDeskSlaRuleChange",
+      "description": "Only after user confirms the exact preview. Repeat its inputs, baseRevision and fingerprint. Rechecks before save and retests samples. Existing clocks stay unchanged. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "create",
+              "edit",
+              "enable",
+              "disable"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "requestTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "priorityKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "organizationPortalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "responseMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 525600
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 525600
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business": {
+            "type": "boolean"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "requestTypeId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "priorityKey": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "organizationPortalId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "requestTypeId"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "baseRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "portalId",
+          "operation",
+          "cases",
+          "baseRevision",
+          "fingerprint"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "portalId",
+        "operation",
+        "cases",
+        "baseRevision",
+        "fingerprint"
+      ],
+      "optional": [
+        "ruleId",
+        "name",
+        "requestTypeIds",
+        "priorityKeys",
+        "organizationPortalIds",
+        "responseMinutes",
+        "resolutionMinutes",
+        "business"
+      ]
     },
     {
       "name": "archiveActivity",
@@ -292,7 +518,7 @@
     },
     {
       "name": "createActivity",
-      "description": "Create a root or child activity using activityTypeKey with optional idempotent external metadata.",
+      "description": "Create a root or child activity using activityTypeKey with optional idempotent external metadata. Optionally attach up to 20 files after creation. Check each outcome and retry only missing files.",
       "category": "activities",
       "operation": "write",
       "inputSchema": {
@@ -326,6 +552,36 @@
           },
           "externalRequestId": {
             "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[^/\\\\\\x00-\\x1f\\x7f]+$"
+                },
+                "mimeType": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9!#$&^_.+-]+\\/[A-Za-z0-9!#$&^_.+-]+$"
+                },
+                "contentBase64": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Raw base64 bytes without a data URL prefix"
+                }
+              },
+              "required": [
+                "fileName",
+                "mimeType",
+                "contentBase64"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
           }
         },
         "required": [
@@ -346,7 +602,8 @@
         "parentId",
         "fields",
         "externalSource",
-        "externalRequestId"
+        "externalRequestId",
+        "attachments"
       ]
     },
     {
@@ -553,7 +810,7 @@
     },
     {
       "name": "createWikiPage",
-      "description": "Create a wiki page in a workspace (optional parent for child pages).",
+      "description": "Create a wiki page in a workspace (optional parent for child pages). Optional attachments (up to 20 images, PDFs, text or Markdown) return suggested markup without editing the body. Supply externalSource and externalRequestId together for retries.",
       "category": "wiki",
       "operation": "write",
       "inputSchema": {
@@ -562,6 +819,42 @@
           "workspaceId": {
             "type": "string",
             "format": "uuid"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255,
+                  "pattern": "^[^/\\\\\\x00-\\x1f\\x7f]+$"
+                },
+                "mimeType": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9!#$&^_.+-]+\\/[A-Za-z0-9!#$&^_.+-]+$"
+                },
+                "contentBase64": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Raw base64 bytes without a data URL prefix"
+                }
+              },
+              "required": [
+                "fileName",
+                "mimeType",
+                "contentBase64"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "externalSource": {
+            "type": "string"
+          },
+          "externalRequestId": {
+            "type": "string"
           },
           "title": {
             "type": "string",
@@ -587,6 +880,9 @@
         "title"
       ],
       "optional": [
+        "attachments",
+        "externalSource",
+        "externalRequestId",
         "body",
         "parentId"
       ]
@@ -1003,6 +1299,49 @@
       "optional": []
     },
     {
+      "name": "getDeskRequest",
+      "description": "Read one staff request, answers, SLA fields and latest 20 messages. INTERNAL notes are private. Pass next as messageCursor for older messages. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publicRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageCursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "workspaceId",
+          "portalId",
+          "publicRef"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "portalId",
+        "publicRef"
+      ],
+      "optional": [
+        "messageCursor"
+      ]
+    },
+    {
       "name": "getLastActivityComment",
       "description": "Get the newest visible activity comment.",
       "category": "activities",
@@ -1120,6 +1459,36 @@
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "required": [
+        "pageId"
+      ],
+      "optional": []
+    },
+    {
+      "name": "getWikiPublicationStatus",
+      "description": "Review page publication, reader URL, branch size, limit, digest and revision. Published content also depends on portal enabled state and access. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "wiki",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "pageId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
         "pageId"
       ],
       "optional": []
@@ -1826,6 +2195,162 @@
       ]
     },
     {
+      "name": "previewDeskSlaRuleChange",
+      "description": "Dry run one SLA rule change. Use IDs from testDeskSlaRules. Create before the final default, or edit/enable/disable by saved rule ID. Show winners and shadowing for 1–10 cases. No saves. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "create",
+              "edit",
+              "enable",
+              "disable"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "requestTypeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "priorityKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "organizationPortalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "responseMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 525600
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 525600
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business": {
+            "type": "boolean"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "requestTypeId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "priorityKey": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "organizationPortalId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "requestTypeId"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "workspaceId",
+          "portalId",
+          "operation",
+          "cases"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "portalId",
+        "operation",
+        "cases"
+      ],
+      "optional": [
+        "ruleId",
+        "name",
+        "requestTypeIds",
+        "priorityKeys",
+        "organizationPortalIds",
+        "responseMinutes",
+        "resolutionMinutes",
+        "business"
+      ]
+    },
+    {
       "name": "renameWikiPage",
       "description": "Rename a wiki page title (and slug). Requires lastKnownVersionNumber for optimistic concurrency. Does not change body.",
       "category": "wiki",
@@ -2133,6 +2658,118 @@
       ]
     },
     {
+      "name": "searchDeskRequests",
+      "description": "Search staff requests across accessible desks. Workspace is key or ID. Queue requires workspace. Defaults to next 5 upcoming first responses. Use ANY for all, DUE for overdue running clocks. Today uses the working calendar zone. Repeat filters with cursor. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "queue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "assignment": {
+            "type": "string",
+            "enum": [
+              "unassigned",
+              "mine",
+              "any"
+            ]
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "All",
+              "Mine",
+              "Unassigned",
+              "At risk",
+              "Breached",
+              "Open",
+              "Waiting for customer"
+            ]
+          },
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "response",
+              "resolution"
+            ]
+          },
+          "clockState": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "ANY",
+              "MISSING",
+              "RUNNING",
+              "PAUSED",
+              "FINISHED",
+              "BREACHED",
+              "MET",
+              "EXCLUDED",
+              "UNANSWERED",
+              "DUE"
+            ]
+          },
+          "today": {
+            "type": "boolean"
+          },
+          "dueFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueTo": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [],
+      "optional": [
+        "workspace",
+        "queue",
+        "assignment",
+        "filter",
+        "search",
+        "status",
+        "goal",
+        "clockState",
+        "today",
+        "dueFrom",
+        "dueTo",
+        "limit",
+        "cursor"
+      ]
+    },
+    {
       "name": "searchEverything",
       "description": "Search activities + wiki (title + short summary).",
       "category": "search",
@@ -2166,6 +2803,109 @@
       "optional": [
         "workspaceId",
         "limit"
+      ]
+    },
+    {
+      "name": "setWikiPublication",
+      "description": "After getWikiPublicationStatus, confirm the page, audience, new visibility and selected page count with the user before writing. Subpages are opt-in. Refresh status on conflict. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "wiki",
+      "operation": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "includeSubpages": {
+            "type": "boolean",
+            "default": false
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "workspaceId",
+          "pageId",
+          "published",
+          "revision",
+          "digest"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "pageId",
+        "published",
+        "revision",
+        "digest"
+      ],
+      "optional": [
+        "includeSubpages"
+      ]
+    },
+    {
+      "name": "testDeskSlaRules",
+      "description": "Test the current SLA rules by desk option ID or label. Use __NONE__ for no organisation. Returns both winning targets and calendar. Uses caller PAT permissions. Inaccessible records remain hidden.",
+      "category": "other",
+      "operation": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "portalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "priority": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "organisation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "workspaceId",
+          "portalId",
+          "requestType"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "required": [
+        "workspaceId",
+        "portalId",
+        "requestType"
+      ],
+      "optional": [
+        "priority",
+        "organisation"
       ]
     },
     {

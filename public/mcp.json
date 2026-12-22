@@ -3,7 +3,7 @@
   "name": "nogy-mcp",
   "version": "0.1.0",
   "description": "NoGy MCP adapter (Streamable HTTP). Tools forward to nogy-core /api/mcp/* with PAT auth.",
-  "generatedAt": "2026-12-11T03:03:50.344Z",
+  "generatedAt": "2026-12-22T11:34:23.370Z",
   "transport": {
     "type": "streamable_http",
     "endpointPath": "/mcp"
@@ -31,6 +31,6 @@
     "/mcp/health",
     "/mcp/ready"
   ],
-  "toolCount": 69,
+  "toolCount": 77,
   "toolsCatalogPath": "/tools.json"
 }

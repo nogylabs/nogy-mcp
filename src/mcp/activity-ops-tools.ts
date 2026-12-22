@@ -1,3 +1,5 @@
+import {attachments,createWithAttachments} from './create-attachments.js';
+import {uploadMultipart} from './activity-attachment-tools.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
@@ -87,7 +89,7 @@ export function registerActivityOpsTools(
 
   register(
     'createActivity',
-    'Create a root or child activity using activityTypeKey with optional idempotent external metadata.',
+    'Create a root or child activity using activityTypeKey with optional idempotent external metadata. Optionally attach up to 20 files after creation. Check each outcome and retry only missing files.',
     z.object({
       workspaceId: z.string().uuid(),
       activityTypeKey: z.string().min(1),
@@ -97,14 +99,14 @@ export function registerActivityOpsTools(
       fields: z.record(z.any()).optional(),
       externalSource: z.string().optional(),
       externalRequestId: z.string().optional(),
+      attachments,
     }),
-    async (body, authHeader) =>
-      coreFetchJson(
-        client,
-        '/api/mcp/activities',
-        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
-        authHeader,
-      ),
+    async ({attachments:files,...body},authHeader) => createWithAttachments('activity',files,
+      ()=>coreFetchJson(client,'/api/mcp/activities',{
+        method:'POST', headers:{'content-type':'application/json'},body:JSON.stringify(body)
+      },authHeader),
+      (activityId,file)=>uploadMultipart({client,authHeader,activityId,...file})),
+
   );
 
   register(
