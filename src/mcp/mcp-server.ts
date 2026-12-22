@@ -1,3 +1,7 @@
+import {attachments,createWithAttachments} from './create-attachments.js';
+import {registerWikiPublication} from './wiki-publication-tools.js';
+import {registerDeskSla} from './desk-sla-tools.js';
+import {registerDeskRequests} from './desk-request-tools.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -53,6 +57,9 @@ function buildToolDefinitions(): RegisteredToolDefinition[] {
     },
   };
 
+  registerDeskRequests(collector, client, authContextFromExtra);
+  registerDeskSla(collector, client, authContextFromExtra);
+  registerWikiPublication(collector, client, authContextFromExtra);
   registerActivityOpsTools(collector, client, authContextFromExtra);
   registerActivityAttachmentTools(collector, client, authContextFromExtra);
   registerTimeOpsTools(collector, client, authContextFromExtra);
@@ -98,29 +105,37 @@ function buildToolDefinitions(): RegisteredToolDefinition[] {
     },
   );
 
+  const uploadWiki=(pageId:string,file:object,authHeader:string|undefined)=>
+    coreFetchJson<any>(client,'/api/mcp/wiki/pages/'+pageId+'/attachments',{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(file)
+    },authHeader);
+
   server.registerTool(
     'createWikiPage',
     {
-      description: 'Create a wiki page in a workspace (optional parent for child pages).',
+      description: 'Create a wiki page in a workspace (optional parent for child pages). Optional attachments (up to 20 images, PDFs, text or Markdown) return suggested markup without editing the body. Supply externalSource and externalRequestId together for retries.',
       inputSchema: z.object({
         workspaceId: z.string().uuid(),
+        attachments,
+        externalSource:z.string().optional(),
+        externalRequestId:z.string().optional(),
         title: z.string().min(1),
         body: z.string().optional(),
         parentId: z.string().uuid().optional(),
       }),
     },
-    async ({ workspaceId, title, body, parentId }, extra) => {
+    async ({ workspaceId, title, body, parentId, externalSource,externalRequestId,attachments:files }, extra) => {
       const { authHeader } = authContextFromExtra(extra);
-      const result = await coreFetchJson<any>(
+      const result = await createWithAttachments('page',files,()=>coreFetchJson<any>(
         client,
         '/api/mcp/wiki/pages',
         {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ workspaceId, title, body: body ?? '', parentId }),
+          body: JSON.stringify({ workspaceId, title, body: body ?? '', parentId,externalSource,externalRequestId }),
         },
         authHeader,
-      );
+      ),(pageId,file)=>uploadWiki(pageId,file,authHeader));
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     },
   );
@@ -253,16 +268,7 @@ function buildToolDefinitions(): RegisteredToolDefinition[] {
     },
     async ({ pageId, fileName, mimeType, contentBase64, alt, width, align }, extra) => {
       const { authHeader } = authContextFromExtra(extra);
-      const result = await coreFetchJson<any>(
-        client,
-        `/api/mcp/wiki/pages/${pageId}/attachments`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ fileName, mimeType, contentBase64, alt, width, align }),
-        },
-        authHeader,
-      );
+      const result=await uploadWiki(pageId,{fileName,mimeType,contentBase64,alt,width,align},authHeader);
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     },
   );

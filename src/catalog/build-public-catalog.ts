@@ -72,7 +72,7 @@ type RegisteredTool = {
 };
 
 const WRITE_NAME_RE =
-  /^(create|update|change|transition|add|link|unlink|attach|detach|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
+  /^(setWikiPublication|applyDeskSlaRuleChange|create|update|change|transition|add|link|unlink|attach|detach|archive|restore|upload|replace|delete|rename|move|log|bulkLog)/i;
 
 let cachedPackageVersion: string | undefined;
 
