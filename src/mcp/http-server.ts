@@ -10,6 +10,7 @@ import {
   localhostHostValidation,
 } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { createNogyMcpServer } from './mcp-server.js';
+import { resolveAuthHeader } from '../auth/resolve-auth-header.js';
 import { CoreHttpClient } from '../core-http/client.js';
 import { registerHealthRoutes } from '../http/health.routes.js';
 import { registerCatalogRoutes } from '../http/catalog.routes.js';
@@ -92,10 +93,34 @@ async function closeTransportSafely(transport: StreamableHTTPServerTransport): P
   }
 }
 
-function isInitializeBody(body: unknown): boolean {
-  if (!body || typeof body !== 'object') return false;
-  if (Array.isArray(body)) return body.some(isInitializeBody);
-  return (body as { method?: unknown }).method === 'initialize';
+// Use the same precedence for admission and subsequent tool requests. Move
+// legacy query credentials into the header before passing requests to the SDK.
+function requestAuthorization(req: Request): string | undefined {
+  const url = new URL(req.originalUrl, 'http://localhost');
+  const authorization = resolveAuthHeader({ headers: req.headers, url });
+  if (url.searchParams.has('pat')) {
+    url.searchParams.delete('pat');
+    req.url = req.originalUrl = url.pathname + url.search;
+  }
+  if (!authorization || !/^Bearer [a-zA-Z0-9._~-]+$/.test(authorization)) return undefined;
+  req.headers.authorization = authorization;
+  return authorization;
+}
+
+async function admissionStatus(coreUrl: string, authorization: string): Promise<number> {
+  try {
+    const response = await fetch(new URL('/api/mcp/session/validate', coreUrl), {
+      headers: { authorization },
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    });
+    await response.body?.cancel();
+    if (response.status === 204) return 204;
+    if (response.status === 401 || response.status === 403) return 401;
+    return response.status === 429 ? 429 : 503;
+  } catch {
+    return 503;
+  }
 }
 
 function createExpressApp(host: string) {
@@ -248,6 +273,7 @@ export async function startMcpHttpServer(
       return;
     }
 
+    const authorization = requestAuthorization(req);
     const requestedSessionId = req.header('mcp-session-id');
     const existingRecord = requestedSessionId ? sessions.get(requestedSessionId) : undefined;
 
@@ -281,10 +307,9 @@ export async function startMcpHttpServer(
 
       try {
         await existingRecord.transport.handleRequest(req as any, res as any, (req as any).body);
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.stack || e.message : String(e);
+      } catch {
         // eslint-disable-next-line no-console
-        console.error('mcp http transport error:', msg);
+        console.error('mcp http transport error');
         if (!res.headersSent) {
           res.status(500).send('MCP transport error');
         }
@@ -298,9 +323,26 @@ export async function startMcpHttpServer(
       return;
     }
 
-    // New session admission check (for requests that may initialize a session)
-    const isAdmissionCandidate = !requestedSessionId || isInitializeBody((req as any).body);
-    if (isAdmissionCandidate && sessions.size + pendingInits >= maxSessions) {
+    if (requestedSessionId) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unknown session' }, id: null });
+      return;
+    }
+
+    const status = authorization ? await admissionStatus(coreUrl, authorization) : 401;
+    if (res.destroyed || req.aborted) return;
+    if (status !== 204 || serverClosing) {
+      sessionsRejected += 1;
+      const code = serverClosing ? 503 : status;
+      if (code === 401) res.setHeader('WWW-Authenticate', 'Bearer');
+      res.status(code).json({
+        jsonrpc: '2.0',
+        error: { code: -32000, message: code === 401 ? 'Valid access token required' : 'Session admission unavailable' },
+        id: null,
+      });
+      return;
+    }
+
+    if (sessions.size + pendingInits >= maxSessions) {
       await sweepIdleSessions();
       if (sessions.size + pendingInits >= maxSessions) {
         sessionsRejected += 1;
@@ -315,9 +357,7 @@ export async function startMcpHttpServer(
       }
     }
 
-    if (isAdmissionCandidate) {
-      pendingInits += 1;
-    }
+    pendingInits += 1;
 
     let registeredRecord: SessionRecord | undefined;
     let closedDuringInit = false;
@@ -402,16 +442,13 @@ export async function startMcpHttpServer(
       if (transport) {
         await closeTransportSafely(transport);
       }
-      const msg = e instanceof Error ? e.stack || e.message : String(e);
       // eslint-disable-next-line no-console
-      console.error('mcp http transport error:', msg);
+      console.error('mcp http transport error');
       if (!res.headersSent) {
         res.status(500).send('MCP transport error');
       }
     } finally {
-      if (isAdmissionCandidate) {
-        pendingInits = Math.max(0, pendingInits - 1);
-      }
+      pendingInits = Math.max(0, pendingInits - 1);
       requestSettled = true;
       if (res.writableEnded || res.destroyed) {
         responseClosed = true;

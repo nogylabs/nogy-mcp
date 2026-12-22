@@ -1,10 +1,25 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { startMcpHttpServer, type McpRuntimeStats } from './http-server.js';
 
 const PROTOCOL_VERSION = '2025-03-26';
+
+const testAuthorization = 'Bearer ng_pat_sensitive_test_token_value_999';
+const mockCore = http.createServer((req, res) => {
+  if (req.url !== '/api/mcp/session/validate') return res.writeHead(404).end();
+  const auth = req.headers.authorization;
+  if (auth === 'Bearer unavailable') return res.writeHead(503).end();
+  if (auth === 'Bearer unexpected') return res.writeHead(200).end('unexpected');
+  res.writeHead(auth === testAuthorization ? 204 : 401).end();
+});
+let coreUrl: string;
+before(async () => {
+  await new Promise<void>((resolve) => mockCore.listen(0, '127.0.0.1', resolve));
+  coreUrl = 'http://127.0.0.1:' + (mockCore.address() as AddressInfo).port;
+});
+after(() => mockCore.close());
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -14,10 +29,12 @@ async function postMcp(
   baseUrl: string,
   body: unknown,
   headers: Record<string, string> = {},
+  query = '',
 ): Promise<{ status: number; sessionId: string | null; text: string; headers: Headers }> {
-  const res = await fetch(`${baseUrl}/mcp`, {
+  const res = await fetch(`${baseUrl}/mcp${query}`, {
     method: 'POST',
     headers: {
+      authorization: testAuthorization,
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
       ...headers,
@@ -36,6 +53,7 @@ async function postMcp(
 async function initializeSession(
   baseUrl: string,
   extraHeaders: Record<string, string> = {},
+  query = '',
 ): Promise<{ status: number; sessionId: string | null; text: string; headers: Headers }> {
   return postMcp(
     baseUrl,
@@ -49,7 +67,7 @@ async function initializeSession(
         clientInfo: { name: 'mcp-lifecycle-test', version: '1.0.0' },
       },
     },
-    extraHeaders,
+    extraHeaders, query,
   );
 }
 
@@ -77,11 +95,37 @@ async function deleteSession(baseUrl: string, sessionId: string) {
 }
 
 describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
+  it('validates credentials through core before reserving capacity and preserves query clients', async () => {
+    const srv = await startMcpHttpServer({ host: '127.0.0.1', port: 0, coreUrl, maxSessions: 1 });
+    const baseUrl = 'http://127.0.0.1:' + srv.port;
+    const query = '?pat=' + testAuthorization.split(' ')[1];
+    try {
+      for (const [authorization, status] of [
+        ['', 401], ['Basic invalid', 401], ['Bearer revoked', 401],
+        ['Bearer unavailable', 503], ['Bearer unexpected', 503],
+      ] as const) {
+        const response = await initializeSession(baseUrl, { authorization });
+        assert.equal(response.status, status);
+        assert.equal(response.sessionId, null);
+        assert.equal(srv.getStats().sessionsCreated, 0);
+      }
+      assert.equal((await initializeSession(baseUrl, { authorization: 'Bearer expired' }, query)).status, 401);
+      assert.equal((await initializeSession(baseUrl, { authorization: '' }, '?pat=revoked')).status, 401);
+      const init = await initializeSession(baseUrl, { authorization: '' }, query);
+      assert.equal(init.status, 200);
+      assert.ok(init.sessionId);
+      assert.equal(srv.getStats().activeSessions, 1);
+      await deleteSession(baseUrl, init.sessionId);
+    } finally {
+      await srv.close();
+    }
+  });
+
   it('initializes, lists tools, evicts on DELETE, and rejects stale session IDs cleanly', async () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       metricsLogIntervalMs: 0,
     });
     const baseUrl = `http://127.0.0.1:${srv.port}`;
@@ -116,7 +160,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       metricsLogIntervalMs: 0,
     });
     const baseUrl = `http://127.0.0.1:${srv.port}`;
@@ -136,7 +180,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
       // Bad Accept header (406) & invalid JSON-RPC (400) must dispose temp transports
       const badAccept = await fetch(`${baseUrl}/mcp`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        headers: { authorization: testAuthorization, 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
       });
       await badAccept.text();
@@ -156,7 +200,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       sessionIdleTtlMs: 600,
       sessionSweepIntervalMs: 50,
       metricsLogIntervalMs: 0,
@@ -215,7 +259,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       sessionIdleTtlMs: 140,
       sessionSweepIntervalMs: 40,
       metricsLogIntervalMs: 0,
@@ -268,6 +312,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
 
   it('protects in-flight tool execution from idle sweep and expires after completion', async () => {
     const slowCore = http.createServer((req, res) => {
+      if (req.url === '/api/mcp/session/validate') return res.writeHead(204).end();
       if (req.url?.startsWith('/api/mcp/search')) {
         setTimeout(() => {
           res.writeHead(200, { 'content-type': 'application/json' });
@@ -337,7 +382,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       maxSessions: 2,
       sessionIdleTtlMs: 120,
       sessionSweepIntervalMs: 60_000,
@@ -379,7 +424,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       metricsLogIntervalMs: 40,
       onMetricsLog: (stats) => snapshots.push(stats),
     });
@@ -412,7 +457,7 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
     const srv = await startMcpHttpServer({
       host: '127.0.0.1',
       port: 0,
-      coreUrl: 'http://127.0.0.1:1',
+      coreUrl,
       metricsLogIntervalMs: 0,
     });
     const baseUrl = `http://127.0.0.1:${srv.port}`;
