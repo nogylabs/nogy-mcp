@@ -1,10 +1,42 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {registerWorkspaceCreateTools} from './workspace-create-tools.js';
 import {registerDeskRequests} from './desk-request-tools.js';
 import {registerDeskSla} from './desk-sla-tools.js';
 import {registerWikiPublication} from './wiki-publication-tools.js';
 
 const id='98232f74-bd89-40cb-a286-77309774f415';
+test('workspace discovery and creation support both portal types with Core defaults', async t => {
+  const server = new McpServer({name: 'test', version: '1'});
+  registerWorkspaceCreateTools(server, {coreUrl: 'https://core.test'}, () => ({authHeader: 'Bearer example'}));
+  const client = new Client({name: 'test', version: '1'});
+  const [local, remote] = InMemoryTransport.createLinkedPair();
+  await server.connect(remote);
+  await client.connect(local);
+  t.after(async () => { await client.close(); await server.close(); });
+  const calls = t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    assert.equal(url, 'https://core.test/api/workspaces');
+    assert.equal(init.method, 'POST');
+    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer example');
+    return Response.json({workspace: JSON.parse(String(init.body))}, {status: 201});
+  });
+  const tool = (await client.listTools()).tools.find(entry => entry.name === 'createWorkspace');
+  const schema = tool?.inputSchema.properties?.type as {enum: string[]};
+  for (const type of ['DOCUMENTATION', 'SERVICE_DESK']) {
+    assert.ok(schema.enum.includes(type));
+    const args = {name: 'Support', key: 'DESK', type, ownerId: id};
+    const result = await client.callTool({name: 'createWorkspace', arguments: args});
+    const [content] = result.content as Array<{text: string}>;
+    assert.deepEqual(JSON.parse(content.text), {workspace: args});
+  }
+  const invalid = await client.callTool({name: 'createWorkspace', arguments: {name: 'Test', key: 'TEST', type: 'UNKNOWN'}});
+  assert.equal(invalid.isError, true);
+  assert.equal(calls.mock.callCount(), 2);
+});
+
 const desk={workspaceId:id,portalId:id}, request={...desk,publicRef:id}, page={workspaceId:id,pageId:id};
 function mock(t:any,...responses:any[]){
   const calls:any[]=[],handlers:any={};

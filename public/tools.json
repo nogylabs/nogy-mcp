@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T11:34:23.370Z",
+  "generatedAt": "2026-12-22T18:16:27.423Z",
   "toolCount": 77,
   "tools": [
     {
@@ -889,7 +889,7 @@
     },
     {
       "name": "createWorkspace",
-      "description": "Create a workspace (POST /api/workspaces). Types: PORTFOLIO (optional portfolioTemplate SAFE_FULL|SAFE_BASIC|WATERFALL), DEVELOPMENT, CUSTOM, OPS, BIZ_DEV, MARKETING. Optional parentId (Portfolio). Clones DEFAULT schemes like the UI.",
+      "description": "Create a workspace (POST /api/workspaces). Use SERVICE_DESK for Service Desk and DOCUMENTATION for Documentation. Optional parentId (Portfolio). Only PORTFOLIO accepts portfolioTemplate (SAFE_FULL, SAFE_BASIC or WATERFALL). Uses the same defaults as the UI.",
       "category": "workspaces",
       "operation": "write",
       "inputSchema": {
@@ -911,7 +911,9 @@
               "CUSTOM",
               "OPS",
               "BIZ_DEV",
-              "MARKETING"
+              "MARKETING",
+              "DOCUMENTATION",
+              "SERVICE_DESK"
             ]
           },
           "description": {

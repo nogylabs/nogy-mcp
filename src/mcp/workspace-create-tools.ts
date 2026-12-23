@@ -40,11 +40,11 @@ export function registerWorkspaceCreateTools(
     'createWorkspace',
     {
       description:
-        'Create a workspace (POST /api/workspaces). Types: PORTFOLIO (optional portfolioTemplate SAFE_FULL|SAFE_BASIC|WATERFALL), DEVELOPMENT, CUSTOM, OPS, BIZ_DEV, MARKETING. Optional parentId (Portfolio). Clones DEFAULT schemes like the UI.',
+        'Create a workspace (POST /api/workspaces). Use SERVICE_DESK for Service Desk and DOCUMENTATION for Documentation. Optional parentId (Portfolio). Only PORTFOLIO accepts portfolioTemplate (SAFE_FULL, SAFE_BASIC or WATERFALL). Uses the same defaults as the UI.',
       inputSchema: z.object({
         name: z.string().min(1),
         key: z.string().regex(/^[A-Z0-9]{1,12}$/),
-        type: z.enum(['PORTFOLIO', 'DEVELOPMENT', 'CUSTOM', 'OPS', 'BIZ_DEV', 'MARKETING']),
+        type: z.enum(['PORTFOLIO', 'DEVELOPMENT', 'CUSTOM', 'OPS', 'BIZ_DEV', 'MARKETING', 'DOCUMENTATION', 'SERVICE_DESK']),
         description: z.string().optional(),
         parentId: z.string().uuid().optional(),
         visibility: z.enum(['OPEN', 'PRIVATE']).optional(),
