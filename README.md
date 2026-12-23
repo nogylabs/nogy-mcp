@@ -78,3 +78,7 @@ npm test
 - This repo is **Node/TypeScript only** (no UI).
 - PATs are forwarded to core; validation and RBAC live in `nogy-core` (**NG-703** / **NG-705**).
 - **NG-716** is a temporary bridge for headerless MCP clients; OAuth is the long-term path.
+
+## License
+
+See the [nogy Community License](LICENSE.md). For commercial licensing enquiries, email NogyLabs Ltd at [licensing@nogylabs.com](mailto:licensing@nogylabs.com).
