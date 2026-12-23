@@ -1,26 +1,54 @@
-# nogy-mcp
+[![Nogy](https://raw.githubusercontent.com/nogylabs/nogy/main/docs/assets/nogy-banner.gif)](https://github.com/nogylabs/nogy)
 
-MCP protocol adapter for NoGy (**NG-704**, **NG-716** URL PAT bridge).
+# Nogy MCP Server
 
-## What this is
+[![Install with Docker Compose](https://img.shields.io/badge/install-Docker_Compose-1672C4?logo=docker&logoColor=white)](https://github.com/nogylabs/nogy#quick-start)
+[![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
+[![nogy Community License](https://img.shields.io/badge/license-nogy_Community-7058A3)](LICENSE.md)
+[![Last commit](https://img.shields.io/github/last-commit/nogylabs/nogy-mcp)](https://github.com/nogylabs/nogy-mcp/commits/main/)
 
-`nogy-mcp` exposes a **remote MCP endpoint** (Streamable HTTP) and forwards requests to NoGy core’s dedicated AI-shaped contract at **`/api/mcp/*`** (**NG-705**).
+This Model Context Protocol (MCP) server connects AI assistants to Nogy. It lets them search activities, update the wiki and log time with the permissions of the connected user.
 
-**Auth is PAT passthrough:** clients send `Authorization: Bearer <ng_pat_*>` **or** (headerless) `?pat=<ng_pat_*>` on the MCP URL (**NG-716**). Header wins when both are present. All validation + RBAC remain in `nogy-core`.
+**[Install Nogy Community Edition with Docker Compose →](https://github.com/nogylabs/nogy#quick-start)**
+
+The [Nogy installer](https://github.com/nogylabs/nogy) runs the prebuilt API, web UI, worker and MCP server with PostgreSQL. No local build is required.
+
+## Build from source
+
+Use Node.js 22 with npm. If you already have a checkout, start with `npm ci` in the repository root.
+
+```bash
+git clone https://github.com/nogylabs/nogy-mcp.git
+cd nogy-mcp
+npm ci
+npm run build
+```
+
+This compiles the TypeScript server to `dist/index.js`. To run it over HTTP with [Nogy Core](https://github.com/nogylabs/nogy-core) on port 4000, enable `MCP_CORE_ROUTES_ENABLED=true` on Core and start the MCP server.
+
+```bash
+NOGY_CORE_URL=http://localhost:4000 MCP_TRANSPORT=http MCP_HOST=127.0.0.1 npm start
+```
+
+Connect your client to `http://127.0.0.1:3100/mcp`. See the [client setup guide](docs/user-setup.md).
+
+## Authentication
+
+The server forwards requests to Core at `/api/mcp/*`. Core validates the personal access token and checks permissions. Use `Authorization: Bearer <ng_pat_*>` whenever your client supports headers. For clients without header support, the server also accepts `?pat=<ng_pat_*>`. The header takes precedence.
 
 ## Configuration
 
-Environment variables:
+Set `NOGY_CORE_URL` to the Core base URL. `MCP_TRANSPORT` accepts `stdio` (default), `sse` or `http`. These settings run a local HTTP server.
 
 ```text
-NOGY_CORE_URL
-MCP_TRANSPORT=stdio|sse|http
-MCP_HOST=0.0.0.0
+NOGY_CORE_URL=http://localhost:4000
+MCP_TRANSPORT=http
+MCP_HOST=127.0.0.1
 MCP_PORT=3100
 LOG_LEVEL=info
 ```
 
-## MCP endpoint (HTTP / hosted-first)
+## HTTP endpoints
 
 - Streamable HTTP endpoint: `/mcp`
 - **Public catalog** (no auth — open in a browser):
@@ -73,8 +101,6 @@ Use the same `externalSource` and `externalRequestId` for retries. Replays skip 
 npm test
 ```
 
-## Notes
+## License
 
-- This repo is **Node/TypeScript only** (no UI).
-- PATs are forwarded to core; validation and RBAC live in `nogy-core` (**NG-703** / **NG-705**).
-- **NG-716** is a temporary bridge for headerless MCP clients; OAuth is the long-term path.
+See the [nogy Community License](LICENSE.md). For commercial licensing enquiries, email NogyLabs Ltd at [licensing@nogylabs.com](mailto:licensing@nogylabs.com).
