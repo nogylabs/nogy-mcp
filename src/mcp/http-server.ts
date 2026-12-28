@@ -3,6 +3,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomUUID } from 'node:crypto';
 import express, { type Request, type Response } from 'express';
+import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import {
@@ -93,9 +94,8 @@ async function closeTransportSafely(transport: StreamableHTTPServerTransport): P
   }
 }
 
-// Use the same precedence for admission and subsequent tool requests. Move
-// legacy query credentials into the header before passing requests to the SDK.
-function requestAuthorization(req: Request): string | undefined {
+// Resolve each request independently and strip the legacy PAT before SDK URL handling.
+function requestAuthorization(req: Request & { auth?: AuthInfo }): string | undefined {
   const url = new URL(req.originalUrl, 'http://localhost');
   const authorization = resolveAuthHeader({ headers: req.headers, url });
   if (url.searchParams.has('pat')) {
@@ -103,7 +103,9 @@ function requestAuthorization(req: Request): string | undefined {
     req.url = req.originalUrl = url.pathname + url.search;
   }
   if (!authorization || !/^Bearer [a-zA-Z0-9._~-]+$/.test(authorization)) return undefined;
-  req.headers.authorization = authorization;
+  // The SDK rebuilds headers from the wire. Its request auth context survives that
+  // conversion and lets Core check the current credential on every tool call.
+  req.auth = { token: authorization.slice('Bearer '.length), clientId: 'nogy-pat', scopes: [] };
   return authorization;
 }
 

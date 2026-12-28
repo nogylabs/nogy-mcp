@@ -8,8 +8,13 @@ const PROTOCOL_VERSION = '2025-03-26';
 
 const testAuthorization = 'Bearer ng_pat_sensitive_test_token_value_999';
 const mockCore = http.createServer((req, res) => {
-  if (req.url !== '/api/mcp/session/validate') return res.writeHead(404).end();
   const auth = req.headers.authorization;
+  if (req.url === '/api/mcp/workspaces') {
+    const valid = auth === testAuthorization;
+    return res.writeHead(valid ? 200 : 401, { 'content-type': 'application/json' })
+      .end(JSON.stringify(valid ? { data: [{ key: 'TEST_WORKSPACE' }] } : { error: 'Unauthorized' }));
+  }
+  if (req.url !== '/api/mcp/session/validate') return res.writeHead(404).end();
   if (auth === 'Bearer unavailable') return res.writeHead(503).end();
   if (auth === 'Bearer unexpected') return res.writeHead(200).end('unexpected');
   res.writeHead(auth === testAuthorization ? 204 : 401).end();
@@ -31,14 +36,16 @@ async function postMcp(
   headers: Record<string, string> = {},
   query = '',
 ): Promise<{ status: number; sessionId: string | null; text: string; headers: Headers }> {
+  const requestHeaders = new Headers({
+    authorization: testAuthorization,
+    'content-type': 'application/json',
+    accept: 'application/json, text/event-stream',
+    ...headers,
+  });
+  if (headers.authorization === '') requestHeaders.delete('authorization');
   const res = await fetch(`${baseUrl}/mcp${query}`, {
     method: 'POST',
-    headers: {
-      authorization: testAuthorization,
-      'content-type': 'application/json',
-      accept: 'application/json, text/event-stream',
-      ...headers,
-    },
+    headers: requestHeaders,
     body: JSON.stringify(body),
   });
   const text = await res.text();
@@ -117,6 +124,35 @@ describe('MCP Streamable HTTP session lifecycle and RAM bounds', () => {
       assert.equal(srv.getStats().activeSessions, 1);
       await deleteSession(baseUrl, init.sessionId);
     } finally {
+      await srv.close();
+    }
+  });
+
+  it('forwards the current request PAT to listWorkspaces without reusing session credentials', async () => {
+    const srv = await startMcpHttpServer({ host: '127.0.0.1', port: 0, coreUrl });
+    const baseUrl = `http://127.0.0.1:${srv.port}`;
+    const query = '?pat=' + testAuthorization.split(' ')[1];
+    const previousUrl = process.env.NOGY_CORE_URL;
+    process.env.NOGY_CORE_URL = coreUrl;
+    try {
+      const init = await initializeSession(baseUrl, { authorization: '' }, query);
+      assert.ok(init.sessionId);
+      const session = { 'mcp-session-id': init.sessionId, 'mcp-protocol-version': PROTOCOL_VERSION };
+      const call = (id: number, authorization: string, search = '') => postMcp(
+        baseUrl,
+        { jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'listWorkspaces', arguments: {} } },
+        { ...session, authorization },
+        search,
+      );
+      const byQuery = await call(2, '', query);
+      assert.match(byQuery.text, /TEST_WORKSPACE/);
+      assert.ok(!byQuery.text.includes(testAuthorization.split(' ')[1]));
+      assert.match((await call(3, testAuthorization, '?pat=revoked')).text, /TEST_WORKSPACE/);
+      assert.match((await call(4, 'Bearer revoked', query)).text, /core 401/);
+      assert.match((await call(5, '')).text, /core 401/);
+    } finally {
+      if (previousUrl === undefined) delete process.env.NOGY_CORE_URL;
+      else process.env.NOGY_CORE_URL = previousUrl;
       await srv.close();
     }
   });
